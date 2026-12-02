@@ -33,7 +33,7 @@ export async function resetDb() {
     const { getDb } = await import("@/db");
     const { seed } = await import("@/db/seed");
     const db = await getDb();
-    await db.execute(sql`TRUNCATE users, sessions, otp_codes, orders, slots, tickets RESTART IDENTITY CASCADE`);
+    await db.execute(sql`TRUNCATE users, sessions, otp_codes, rate_limits, orders, slots, tickets RESTART IDENTITY CASCADE`);
     await seed(db);
     signOutAll();
 }

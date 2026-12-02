@@ -29,6 +29,12 @@ export const sessions = pgTable("sessions", {
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
+export const rateLimits = pgTable("rate_limits", {
+    key: text("key").primaryKey(),
+    count: integer("count").notNull().default(0),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+});
+
 export const otpCodes = pgTable("otp_codes", {
     id: serial("id").primaryKey(),
     email: text("email").notNull(),

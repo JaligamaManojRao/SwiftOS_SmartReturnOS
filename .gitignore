@@ -18,3 +18,5 @@ npm-debug.log*
 .uploads-e2e/
 playwright-report/
 test-results/
+return-portal/
+.next-e2e/

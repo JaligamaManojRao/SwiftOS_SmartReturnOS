@@ -6,6 +6,7 @@ import { orders, tickets } from "@/db/schema";
 import { requireUser } from "@/lib/server/auth";
 import { analyseReturn } from "@/lib/server/analysis";
 import { decodeBase64Image, extensionFor, MAX_IMAGE_BYTES, sniffImageType } from "@/lib/server/image";
+import { limit } from "@/lib/server/ratelimit";
 import { getStorage } from "@/lib/server/storage";
 import { toTicket } from "@/lib/server/mappers";
 import type { Product } from "@swiftos/shared";
@@ -16,6 +17,8 @@ const MAX_IMAGE_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024;
 
 export const POST = route(async (req) => {
     const user = await requireUser("customer");
+    // Uploads and AI checks cost money: 10 per customer per 10 minutes.
+    await limit(`verify:${user.id}`, 10, 10 * 60_000, "You've submitted a lot of photos. Please wait a few minutes and try again.");
     const body = await readJson<{ order_id?: string; description?: string; image_base64?: string; product_id?: string }>(req);
     if (!body) return fail("Invalid JSON body");
 

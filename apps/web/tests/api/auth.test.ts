@@ -107,6 +107,21 @@ describe.skipIf(!hasDb)("auth", () => {
             for (let i = 0; i < 5; i++) expect((await call(login.POST, { body })).status).toBe(401);
             expect((await call(login.POST, { body })).status).toBe(429);
         });
+
+        it("keeps the throttle in the database and ignores it for other accounts", async () => {
+            const { peek } = await import("@/lib/server/ratelimit");
+            for (let i = 0; i < 5; i++) await call(login.POST, { body: { email: "kept@swiftos.dev", password: "bad" } });
+            expect(await peek("login:kept@swiftos.dev")).toBe(5);
+            expect((await call(login.POST, { body: { email: "staff@swiftos.dev", password: "swiftos-demo-pass" } })).status).toBe(200);
+        });
+
+        it("resets the failure count after a correct password", async () => {
+            const { peek } = await import("@/lib/server/ratelimit");
+            await call(login.POST, { body: { email: "staff@swiftos.dev", password: "bad" } });
+            expect(await peek("login:staff@swiftos.dev")).toBe(1);
+            await call(login.POST, { body: { email: "staff@swiftos.dev", password: "swiftos-demo-pass" } });
+            expect(await peek("login:staff@swiftos.dev")).toBe(0);
+        });
     });
 
     it("ends the session on logout", async () => {

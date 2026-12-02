@@ -58,6 +58,14 @@ describe.skipIf(!hasDb)("return flow", () => {
             expect((await submit({ image_base64: big.toString("base64") })).status).toBe(413);
         });
 
+        it("limits how many photos one customer can submit in a short time", async () => {
+            await signInCustomer();
+            for (let i = 0; i < 10; i++) expect((await submit({ order_id: "" })).status).toBe(400);
+            const res = await submit();
+            expect(res.status).toBe(429);
+            expect(res.data.error).toMatch(/wait a few minutes/);
+        });
+
         it("refuses another customer's order", async () => {
             await signInCustomer("nobody@example.com");
             expect((await submit()).status).toBe(404);
@@ -197,5 +205,64 @@ describe.skipIf(!hasDb)("return flow", () => {
             const pending = await call(tickets.GET, { url: "http://localhost/api/tickets?status=pending" });
             expect(pending.data.map((t: { id: string }) => t.id)).not.toContain(id);
         });
+    });
+});
+
+describe.skipIf(!hasDb)("customer emails", () => {
+    const sent: { to: string; subject: string }[] = [];
+    let original: typeof fetch;
+
+    beforeEach(async () => {
+        setStorage(undefined);
+        await resetDb();
+        sent.length = 0;
+        original = globalThis.fetch;
+    });
+
+    const decide = async (status: string) => {
+        await signInCustomer("user@example.com");
+        const id = (await submit()).data.id as string;
+        // From here on, mail is "sent" to a stub instead of Resend.
+        process.env.RESEND_API_KEY = "re_test";
+        globalThis.fetch = (async (_url: unknown, init?: RequestInit) => {
+            const body = JSON.parse(String(init?.body));
+            sent.push({ to: body.to, subject: body.subject });
+            return new Response("{}", { status: 200 });
+        }) as typeof fetch;
+        signOutAll();
+        await signInStaff();
+        return { id, res: await call(ticket.PATCH, { method: "PATCH", body: { status }, params: { id } }) };
+    };
+
+    it("emails the customer once when a return is approved or rejected", async () => {
+        try {
+            const approved = await decide("approved");
+            expect(approved.res.status).toBe(200);
+            expect(sent).toEqual([{ to: "user@example.com", subject: `Your return ${approved.id} is approved` }]);
+            // Same status again: no second email.
+            await call(ticket.PATCH, { method: "PATCH", body: { status: "approved" }, params: { id: approved.id } });
+            expect(sent).toHaveLength(1);
+            await call(ticket.PATCH, { method: "PATCH", body: { status: "rejected" }, params: { id: approved.id } });
+            expect(sent).toHaveLength(2);
+            expect(sent[1].subject).toContain("Update on your return");
+        } finally {
+            globalThis.fetch = original;
+            delete process.env.RESEND_API_KEY;
+        }
+    });
+
+    it("does not email for internal states, and a mail failure does not undo the decision", async () => {
+        try {
+            const flagged = await decide("flagged");
+            expect(flagged.res.status).toBe(200);
+            expect(sent).toHaveLength(0);
+            globalThis.fetch = (async () => { throw new Error("network down"); }) as typeof fetch;
+            const res = await call(ticket.PATCH, { method: "PATCH", body: { status: "approved" }, params: { id: flagged.id } });
+            expect(res.status).toBe(200);
+            expect(res.data.status).toBe("approved");
+        } finally {
+            globalThis.fetch = original;
+            delete process.env.RESEND_API_KEY;
+        }
     });
 });

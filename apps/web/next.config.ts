@@ -6,6 +6,8 @@ import { loadEnvConfig } from "@next/env";
 loadEnvConfig(path.join(__dirname, "../.."), process.env.NODE_ENV !== "production", console, true);
 
 const nextConfig: NextConfig = {
+  // Lets the end-to-end tests run next to a dev server in the same folder.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
   transpilePackages: ["@swiftos/shared"],

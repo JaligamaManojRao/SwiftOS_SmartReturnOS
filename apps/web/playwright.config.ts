@@ -21,6 +21,6 @@ export default defineConfig({
         url: `http://localhost:${PORT}/api/health`,
         reuseExistingServer: false,
         timeout: 120_000,
-        env: { DATABASE_URL: dbUrl, UPLOAD_DIR: "./.uploads-e2e", RESEND_API_KEY: "", GEMINI_API_KEY: "", NODE_ENV: "development" },
+        env: { DATABASE_URL: dbUrl, UPLOAD_DIR: "./.uploads-e2e", NEXT_DIST_DIR: ".next-e2e", RESEND_API_KEY: "", GEMINI_API_KEY: "", NODE_ENV: "development" },
     },
 });

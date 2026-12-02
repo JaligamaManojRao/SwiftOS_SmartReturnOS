@@ -98,11 +98,13 @@ Copy `.env.example` to `.env` in the repo root.
 ## Database and security
 
 - **Schema:** SQL files in `apps/web/drizzle/` are applied in order at startup and tracked in a `_migrations` table. To change the schema, add a new numbered file; never edit an applied one.
-- **Tables:** `users`, `sessions`, `otp_codes`, `orders`, `tickets`, `slots`.
+- **Tables:** `users`, `sessions`, `otp_codes`, `rate_limits`, `orders`, `tickets`, `slots`.
 - **Customers:** sign in with a 6-digit code (10-minute expiry, 5 attempts, 3 codes per 10 minutes). Codes are stored hashed.
-- **Staff and admins:** sign in with a password hashed with scrypt. A code alone never grants staff access. Failed logins are throttled per email.
+- **Staff and admins:** sign in with a password hashed with scrypt. A code alone never grants staff access. Failed logins are throttled per email (5 per 15 minutes).
 - **Sessions:** a random token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its hash is stored. Sessions last 7 days or until sign-out.
 - **Access control:** customers can only see their own orders and tickets. Ticket review needs staff or admin, and stats need admin. Cross-origin writes are rejected.
+- **Rate limits:** counters live in the `rate_limits` table, so they survive restarts and work across several servers. Sign-in codes, staff logins and photo submissions (10 per customer per 10 minutes) are limited.
+- **Customer emails:** when staff approve or reject a return, the customer gets an email (needs `RESEND_API_KEY`; without it nothing is sent). A mail failure never undoes the decision.
 - **Photos:** checked by file signature (JPEG, PNG or WebP only, 5 MB max), stored outside the database, and served from `GET /api/tickets/:id/image` to the owning customer, staff and admins only.
 - **Slot booking** is atomic, so two people can't take the same slot.
 
@@ -149,7 +151,7 @@ Tests need a throwaway PostgreSQL database; **its contents are wiped**, so never
 ```bash
 createdb swiftos_test
 export DATABASE_URL_TEST=postgres://swiftos:swiftos@localhost:5432/swiftos_test
-npm test                                   # typecheck, lint, 67 unit and API tests
+npm test                                   # typecheck, lint, 77 unit and API tests
 npx playwright install chromium            # once
 npm run test:e2e                           # sign-in, return flow, photo, staff review, admin
 ```

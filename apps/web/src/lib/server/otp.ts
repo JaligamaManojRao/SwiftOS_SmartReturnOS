@@ -4,6 +4,7 @@ import type { Db } from "@/db";
 import { otpCodes } from "@/db/schema";
 import { HttpError } from "./http";
 import { sha256 } from "./auth";
+import { sendMail } from "./mail";
 
 const TTL_MINUTES = 10;
 const MAX_ATTEMPTS = 5;
@@ -11,22 +12,12 @@ const MAX_REQUESTS_PER_WINDOW = 3;
 
 const hashCode = (email: string, code: string) => sha256(`${email}:${code}`);
 
-async function sendEmail(to: string, code: string): Promise<boolean> {
-    const key = process.env.RESEND_API_KEY;
-    if (!key) return false;
-    const res = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
-        body: JSON.stringify({
-            from: process.env.MAIL_FROM || "SwiftOS <onboarding@resend.dev>",
-            to,
-            subject: "Your SwiftOS sign-in code",
-            text: `Your sign-in code is ${code}. It expires in ${TTL_MINUTES} minutes. If you didn't ask for it, ignore this email.`,
-        }),
-        signal: AbortSignal.timeout(10_000),
-    });
-    return res.ok;
-}
+const sendEmail = (to: string, code: string) =>
+    sendMail(
+        to,
+        "Your SwiftOS sign-in code",
+        `Your sign-in code is ${code}. It expires in ${TTL_MINUTES} minutes. If you didn't ask for it, ignore this email.`,
+    );
 
 /** Creates a one-time code and delivers it. Returns the code only when no email provider is configured outside production. */
 export async function issueOtp(db: Db, email: string): Promise<{ devCode?: string }> {
