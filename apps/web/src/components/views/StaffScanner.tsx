@@ -226,7 +226,7 @@ export const StaffScanner = () => {
                                     <figure>
                                         <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-neutral-100">
                                             <img
-                                                src={selected.user_image_data ? `data:image/jpeg;base64,${selected.user_image_data}` : FALLBACK_IMAGE}
+                                                src={selected.image_url || FALLBACK_IMAGE}
                                                 alt="Customer's photo"
                                                 className="h-full w-full object-cover"
                                             />

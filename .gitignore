@@ -13,3 +13,8 @@ npm-debug.log*
 .vercel
 *.mp4
 *.mov
+
+.uploads/
+.uploads-e2e/
+playwright-report/
+test-results/

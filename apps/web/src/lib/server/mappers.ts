@@ -25,7 +25,7 @@ export function toTicket(row: typeof tickets.$inferSelect) {
         status: row.status,
         description: row.description,
         ai_analysis: row.aiAnalysis,
-        user_image_data: row.userImageData,
+        image_url: row.imageKey || row.userImageData ? `/api/tickets/${encodeURIComponent(row.id)}/image` : "",
         product_image_url: row.productImageUrl,
         green_choice: row.greenChoice,
         created_at: row.createdAt.toISOString(),

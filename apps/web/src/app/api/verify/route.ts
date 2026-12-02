@@ -5,12 +5,14 @@ import { getDb } from "@/db";
 import { orders, tickets } from "@/db/schema";
 import { requireUser } from "@/lib/server/auth";
 import { analyseReturn } from "@/lib/server/analysis";
+import { decodeBase64Image, extensionFor, MAX_IMAGE_BYTES, sniffImageType } from "@/lib/server/image";
+import { getStorage } from "@/lib/server/storage";
 import { toTicket } from "@/lib/server/mappers";
 import type { Product } from "@swiftos/shared";
 
 export const dynamic = "force-dynamic";
 
-const MAX_IMAGE_CHARS = 8_000_000; // ~6MB of binary data
+const MAX_IMAGE_CHARS = Math.ceil((MAX_IMAGE_BYTES * 4) / 3) + 1024;
 
 export const POST = route(async (req) => {
     const user = await requireUser("customer");
@@ -23,8 +25,12 @@ export const POST = route(async (req) => {
 
     if (!orderId) return fail("order_id is required");
     if (!image) return fail("image_base64 is required");
-    if (image.length > MAX_IMAGE_CHARS) return fail("Image too large (max ~6MB)", 413);
-    if (!/^[A-Za-z0-9+/=\s]+$/.test(image)) return fail("image_base64 is not valid base64");
+    if (image.length > MAX_IMAGE_CHARS) return fail("Image too large (max 5 MB)", 413);
+    const bytes = decodeBase64Image(image);
+    if (!bytes) return fail("image_base64 is not valid base64");
+    if (bytes.length > MAX_IMAGE_BYTES) return fail("Image too large (max 5 MB)", 413);
+    const imageType = sniffImageType(bytes);
+    if (!imageType) return fail("Upload a JPG, PNG or WEBP image");
 
     const db = await getDb();
     const [order] = await db.select().from(orders).where(and(eq(orders.id, orderId), eq(orders.customerEmail, user.email))).limit(1);
@@ -35,8 +41,10 @@ export const POST = route(async (req) => {
     const items = order.items as Product[];
     const product = items.find((p) => p.id === body.product_id) ?? items[0];
 
-    const ai = await analyseReturn(description, image);
+    const ai = await analyseReturn(description, bytes.toString("base64"), imageType);
     const id = "RO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
+    const imageKey = `tickets/${id}.${extensionFor(imageType)}`;
+    await getStorage().put(imageKey, bytes, imageType);
     const [ticket] = await db
         .insert(tickets)
         .values({
@@ -47,7 +55,8 @@ export const POST = route(async (req) => {
             status: ai.fraud_risk_score >= 0.7 ? "flagged" : "pending",
             description,
             aiAnalysis: ai,
-            userImageData: image,
+            imageKey,
+            imageType,
             productImageUrl: product?.image ?? "",
         })
         .returning();

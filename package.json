@@ -12,9 +12,10 @@
     "start": "npm run start -w @swiftos/web",
     "lint": "npm run lint --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "test": "npm run typecheck && npm run lint",
+    "test": "npm run typecheck && npm run lint && npm run test -w @swiftos/web",
     "docker:up": "docker compose up --build",
-    "docker:down": "docker compose down"
+    "docker:down": "docker compose down",
+    "test:e2e": "npm run test:e2e -w @swiftos/web"
   },
   "engines": {
     "node": ">=20.9"

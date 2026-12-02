@@ -91,6 +91,8 @@ Copy `.env.example` to `.env` in the repo root.
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` | Production | Passwords for `admin@swiftos.dev` and `staff@swiftos.dev`, applied on first run only. In development they default to `swiftos-demo-pass`. In production, leaving them empty creates no staff accounts |
 | `RESEND_API_KEY`, `MAIL_FROM` | Production | Sends customer sign-in codes by email through [Resend](https://resend.com). Without a key, development shows the code on screen and production refuses to sign in |
+| `STORAGE_DRIVER`, `UPLOAD_DIR` | No | Where return photos are kept. `local` (default) writes to `UPLOAD_DIR` (default `.uploads/`); `s3` uses a bucket |
+| `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_ENDPOINT`, `S3_FORCE_PATH_STYLE` | With `s3` | Any S3-compatible service (AWS S3, Cloudflare R2, MinIO). Set `S3_ENDPOINT` and `S3_FORCE_PATH_STYLE=true` for non-AWS services |
 | `GEMINI_API_KEY`, `GEMINI_MODEL` | No | Enables Gemini Vision in `POST /api/verify`; otherwise a keyword-based heuristic is used |
 
 ## Database and security
@@ -101,6 +103,7 @@ Copy `.env.example` to `.env` in the repo root.
 - **Staff and admins:** sign in with a password hashed with scrypt. A code alone never grants staff access. Failed logins are throttled per email.
 - **Sessions:** a random token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its hash is stored. Sessions last 7 days or until sign-out.
 - **Access control:** customers can only see their own orders and tickets. Ticket review needs staff or admin, and stats need admin. Cross-origin writes are rejected.
+- **Photos:** checked by file signature (JPEG, PNG or WebP only, 5 MB max), stored outside the database, and served from `GET /api/tickets/:id/image` to the owning customer, staff and admins only.
 - **Slot booking** is atomic, so two people can't take the same slot.
 
 ## API reference
@@ -135,8 +138,26 @@ Run from the repo root.
 | `npm run build` / `npm start` | Production build and serve |
 | `npm run lint` | ESLint across workspaces |
 | `npm run typecheck` | TypeScript across workspaces |
-| `npm test` | Typecheck + lint |
+| `npm test` | Typecheck, lint, then unit and API tests (needs `DATABASE_URL_TEST`) |
+| `npm run test:e2e` | Browser tests with Playwright (needs `DATABASE_URL_TEST`) |
 | `npm run docker:up` / `docker:down` | Run or stop the full Docker stack (app and database) |
+
+## Testing
+
+Tests need a throwaway PostgreSQL database; **its contents are wiped**, so never point it at real data.
+
+```bash
+createdb swiftos_test
+export DATABASE_URL_TEST=postgres://swiftos:swiftos@localhost:5432/swiftos_test
+npm test                                   # typecheck, lint, 67 unit and API tests
+npx playwright install chromium            # once
+npm run test:e2e                           # sign-in, return flow, photo, staff review, admin
+```
+
+- **Unit tests** cover passwords, image checks, storage and the heuristic analysis.
+- **API tests** call the route handlers against the real database: sign-in rules, role access, photo privacy, and return and booking rules.
+- **End-to-end tests** run the app in a browser, including a phone-sized screen.
+- **CI:** `.github/workflows/ci.yml` runs lint, typecheck, all tests and the build on every push and pull request.
 
 ## Docker
 
@@ -144,7 +165,7 @@ Run from the repo root.
 npm run docker:up        # builds the app, starts PostgreSQL, serves on http://localhost:3000
 ```
 
-The image is a multi-stage build using Next.js standalone output, runs as a non-root user, and has a `/api/health` healthcheck. Data is kept in the `pgdata` volume. For anything beyond local use, set `POSTGRES_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` and `RESEND_API_KEY` in `.env`.
+The image is a multi-stage build using Next.js standalone output, runs as a non-root user, and has a `/api/health` healthcheck. Data is kept in the `pgdata` volume and photos in the `uploads` volume. For anything beyond local use, set `POSTGRES_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` and `RESEND_API_KEY` in `.env`.
 
 ## Limitations
 

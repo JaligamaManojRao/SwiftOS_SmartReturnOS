@@ -8,7 +8,7 @@ const DAMAGE_KEYWORDS: Array<[RegExp, string, boolean]> = [
 ];
 
 /** Deterministic heuristic analysis used when no Gemini key is configured. */
-function heuristicAnalysis(description: string, hasImage: boolean): AiAnalysis {
+export function heuristicAnalysis(description: string, hasImage: boolean): AiAnalysis {
     const hit = DAMAGE_KEYWORDS.find(([re]) => re.test(description));
     const base = hit ? 0.9 : hasImage ? 0.7 : 0.4;
     return {
@@ -20,7 +20,7 @@ function heuristicAnalysis(description: string, hasImage: boolean): AiAnalysis {
     };
 }
 
-async function geminiAnalysis(description: string, imageBase64: string): Promise<AiAnalysis | null> {
+async function geminiAnalysis(description: string, imageBase64: string, mimeType: string): Promise<AiAnalysis | null> {
     const key = process.env.GEMINI_API_KEY;
     if (!key || !imageBase64) return null;
     const model = process.env.GEMINI_MODEL || "gemini-1.5-flash";
@@ -34,7 +34,7 @@ async function geminiAnalysis(description: string, imageBase64: string): Promise
                     contents: [{
                         parts: [
                             { text: `You inspect product-return photos. Customer says: "${description}". Reply with JSON only: {"is_damaged":boolean,"damage_type":string,"fraud_risk_score":number 0-1,"defect_confidence":number 0-1,"is_minor":boolean}` },
-                            { inline_data: { mime_type: "image/jpeg", data: imageBase64 } },
+                            { inline_data: { mime_type: mimeType, data: imageBase64 } },
                         ],
                     }],
                     generationConfig: { responseMimeType: "application/json" },
@@ -59,6 +59,6 @@ async function geminiAnalysis(description: string, imageBase64: string): Promise
     }
 }
 
-export async function analyseReturn(description: string, imageBase64: string): Promise<AiAnalysis> {
-    return (await geminiAnalysis(description, imageBase64)) ?? heuristicAnalysis(description, Boolean(imageBase64));
+export async function analyseReturn(description: string, imageBase64: string, mimeType = "image/jpeg"): Promise<AiAnalysis> {
+    return (await geminiAnalysis(description, imageBase64, mimeType)) ?? heuristicAnalysis(description, Boolean(imageBase64));
 }

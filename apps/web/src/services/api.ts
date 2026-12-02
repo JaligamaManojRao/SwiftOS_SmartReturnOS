@@ -53,7 +53,7 @@ export interface TicketRecord {
     status: Ticket["status"];
     description: string;
     ai_analysis: AiAnalysis;
-    user_image_data: string;
+    image_url: string;
     product_image_url: string;
     green_choice: boolean;
     created_at: string;
