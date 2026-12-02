@@ -1,90 +1,137 @@
-# ⚡️ SwiftOS – The Intelligence-First Returns Portal
+# SwiftOS — Intelligence-First Returns Portal
 
-[![SwiftOS](https://img.shields.io/badge/SwiftOS-Premium-000?style=for-the-badge&logo=swift)](https://github.com/)
-[![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)](https://nextjs.org/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4.0-38B2AC?style=for-the-badge&logo=tailwind-css)](https://tailwindcss.com/)
+SwiftOS is an exchange-first returns platform for D2C brands. Customers return or exchange items through a guided flow with photo verification, and staff review every request in a live "Command Center". Admins see the ROI of keeping revenue through exchanges and store credit.
 
-> **SwiftOS** is a high-performance, exchange-first returns ecosystem designed for premium D2C brands. It combines sub-second visual verification, AI-driven fraud detection, and a stunning "Command Center" ops dashboard to transform returns from a cost center into a retention engine.
+> **Status:** demo / prototype. Data is in-memory, login is a fixed demo OTP, and AI analysis falls back to a heuristic unless you provide a Gemini key. See [Limitations](#limitations).
 
----
+## Contents
 
-## ✨ Key Experience Pillars
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Demo walkthrough](#demo-walkthrough)
+- [Repository layout](#repository-layout)
+- [Configuration](#configuration)
+- [API reference](#api-reference)
+- [Scripts](#scripts)
+- [Docker](#docker)
+- [Limitations](#limitations)
 
-### 💎 For Customers: The "Fluid" Return Flow
-- **Intelligence Grid**: A lightning-fast interface for order selection and item verification.
-- **Green Choice™ Incentives**: Dynamic store credit bonuses (e.g., +10%) for choosing sustainable exchanges over refunds.
-- **Visual Evidence**: Integrated AI-capture flow for instant defect substantiation.
-- **Eco-Hub Integration**: Automated slot booking for physical item drop-offs at localized hubs.
+## Features
 
-### 🛡️ For Staff: The "Command Center"
-- **Live Intelligence Feed**: Real-time telemetry of incoming return requests.
-- **Neural Forensics**: Side-by-side AI analysis comparing customer photos with production master samples.
-- **Risk Profiling**: Autonomous fraud scoring and trust evaluation for every transaction.
-- **One-Tap Resolution**: Bulk approval or manual flagging via a glassmorphic executive interface.
+**Customers**
+- Email + one-time-password sign-in, order history with return-window countdown
+- Return *or* exchange per item, with a reason step and a smart size recommendation
+- Photo upload with AI damage and fraud-risk analysis
+- Pickup/drop-off slot booking and a QR gate pass
+- Store-credit wallet and a support chat widget
 
----
+**Staff (Ops view)**
+- Live ticket feed with search, AI analysis, risk badge and evidence photo
+- One-click **Approve** or **Flag for manual review**
 
-## 🏗 Architecture (npm-workspaces monorepo)
+**Admin**
+- KPI cards and a monthly returns-vs-exchanges chart (also available standalone at `/admin`)
+- Fraud and trust alert list
 
-```text
-.
-├── apps/web/            # Next.js 16 app: UI + REST API (route handlers in src/app/api)
-├── packages/shared/     # @swiftos/shared – shared types & demo data
-├── postman/             # Postman collection + environment
-├── docs/assets/         # Design references & demo media
-├── Dockerfile           # Multi-stage production image
-└── docker-compose.yml
-```
+**Branding:** a demo switcher swaps theme colours between SwiftOS, Nike and Nykaa.
 
-- **Frontend**: Next.js (App Router), Tailwind CSS 4, Framer Motion, Recharts.
-- **Backend**: Next.js route handlers (`/api/*`) with an in-memory store (resets on restart).
-- **AI**: Set `GEMINI_API_KEY` to use Gemini Vision for photo analysis; otherwise a deterministic heuristic is used.
+## Quick start
 
-## 🚀 Getting started
-
-Requires Node.js 20.9+.
+Requirements: **Node.js 20.9+** and npm.
 
 ```bash
 npm install
-cp .env.example .env   # optional: add GEMINI_API_KEY
-npm run dev            # http://localhost:3000
+cp .env.example .env     # optional – only needed for Gemini
+npm run dev
 ```
 
-| Command | What it does |
+Open <http://localhost:3000>.
+
+## Demo walkthrough
+
+1. Sign in with `user@example.com` (or `tier1@example.com`, `tier2@example.com`, `tier3@example.com`) and OTP **`1234`**.
+2. Pick the **delivered** order `ORD-12345` → choose an item → choose *Exchange* or *Return* → pick a reason.
+3. Upload any image, review the analysis, book a slot and receive the QR pass.
+4. Click the round palette button (bottom right) and switch **User Role** to *Logistics / Ops* to approve or flag your new ticket, or to *Admin ROI Dashboard* for analytics.
+
+## Repository layout
+
+```text
+.
+├── apps/web/            Next.js 16 app (UI + REST API route handlers)
+│   └── src/
+│       ├── app/         Pages and /api/* routes
+│       ├── components/  portal/, views/, ui/
+│       ├── lib/server/  In-memory store, AI analysis, HTTP helpers
+│       └── services/    Typed browser API client
+├── packages/shared/     @swiftos/shared – types and demo data
+├── postman/             Postman collection and environment
+├── docs/assets/         Design references and demo media
+├── Dockerfile · docker-compose.yml
+└── .env.example
+```
+
+This is an npm-workspaces monorepo: install and run everything from the repo root.
+
+## Configuration
+
+Copy `.env.example` to `.env`.
+
+| Variable | Required | Default | Purpose |
+| :--- | :--- | :--- | :--- |
+| `GEMINI_API_KEY` | No | – | Enables Gemini Vision analysis in `POST /api/verify` |
+| `GEMINI_MODEL` | No | `gemini-1.5-flash` | Gemini model name |
+
+Without a key, a keyword-based heuristic produces the analysis, so the whole flow still works offline.
+
+## API reference
+
+All routes live under `/api` and return JSON. Errors have the shape `{ "error": "message" }`.
+
+| Method | Path | Body / query | Notes |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/health` | – | Liveness check |
+| POST | `/api/auth/verify` | `{ email, otp }` | OTP is `1234`; `401` otherwise |
+| GET | `/api/orders` | `?id=ORD-12345` (optional) | Order history, or one order (`404` if unknown) |
+| POST | `/api/verify` | `{ order_id, image_base64, description?, product_id? }` | Creates a ticket; returns `201` with `id`, `ai_analysis`, `qr_data` (base64 PNG). Max ~6 MB image |
+| GET | `/api/schedule/slots` | – | Upcoming slots |
+| POST | `/api/schedule/book` | `{ ticket_id, slot }` | `409` if the slot is taken |
+| GET | `/api/tickets` | `?status=pending` (optional) | Newest first |
+| GET / PATCH | `/api/tickets/:id` | PATCH `{ status }` | `pending`, `approved`, `rejected`, `flagged` |
+| GET | `/api/stats` | – | Dashboard figures |
+
+A ready-made Postman collection is in [`postman/`](postman/README.md).
+
+## Scripts
+
+Run from the repo root.
+
+| Command | Description |
 | :--- | :--- |
-| `npm run build` / `npm start` | Production build / serve |
-| `npm run lint` · `npm run typecheck` | Static checks (all workspaces) |
-| `npm run docker:up` | Build & run in Docker on port 3000 |
+| `npm run dev` | Start the dev server |
+| `npm run build` / `npm start` | Production build and serve |
+| `npm run lint` | ESLint across workspaces |
+| `npm run typecheck` | TypeScript across workspaces |
+| `npm test` | Typecheck + lint |
+| `npm run docker:up` / `docker:down` | Run or stop the Docker stack |
 
-### API (import `postman/SwiftOS.postman_collection.json`)
+## Docker
 
-`GET /api/health` · `POST /api/auth/verify` · `GET /api/orders` · `POST /api/verify` · `GET /api/schedule/slots` · `POST /api/schedule/book` · `GET /api/tickets` · `GET|PATCH /api/tickets/:id` · `GET /api/stats`
+```bash
+npm run docker:up        # builds and serves on http://localhost:3000
+```
 
----
+The image is a multi-stage build using Next.js standalone output, runs as a non-root user, and has a `/api/health` healthcheck. Pass `GEMINI_API_KEY` through your shell or `.env`.
 
-## 🚦 Navigation & Demo Access
+## Limitations
 
-| Role | Entry Path | Features |
-| :--- | :--- | :--- |
-| **Customer** | `/` | Order lookup, Return flow, Wallet |
-| **Ops Staff** | `(Toggle in UI)` | Staff Scanner, Command Center |
-| **Admin** | `/admin` | Executive Analytics, Trust Alerts |
+- **No database.** Tickets and slot bookings live in server memory and reset on restart; they are not shared across multiple instances.
+- **Demo authentication.** The OTP is hard-coded and there are no sessions or role enforcement. Anyone can open the Ops/Admin views. Do not deploy publicly without real auth.
+- **Mock commerce data.** Orders, wallet balances and dashboard figures are static demo data.
+- **Placeholder links.** Footer policy links and some navigation items are non-functional.
 
-**Demo Credentials:**
-- **Email**: `user@example.com` (or `tier1@example.com`)
-- **OTP**: `1234`
+## Contributing
 
----
-
-## 📜 Design Principles
-1. **Zero Placeholder Policy**: Every image and data point is curated for a premium feel.
-2. **Micro-Interactions**: Hover-active scaling and spring-based motion for a tactile UI.
-3. **Data Density**: High scannability in the "Command Center" without sacrificing elegance.
-4. **Sustainability First**: Positive reinforcement loops for carbon-neutral return choices.
-
----
-
-<p align="center">
-  Built with 🖤 for the next generation of D2C Commerce. <br/>
-  <b>© SwiftOS Enterprise.</b>
-</p>
+1. `npm install`
+2. Make changes; run `npm test` and `npm run build` before opening a PR.
+3. Shared types and demo data belong in `packages/shared`.
