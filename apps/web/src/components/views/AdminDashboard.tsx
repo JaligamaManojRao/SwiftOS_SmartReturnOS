@@ -33,7 +33,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
             <main className="flex-1 p-8 max-w-7xl mx-auto w-full space-y-8 animate-in fade-in duration-500">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight">SwiftOS Dashboard</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight">SwiftOS Dashboard</h1>
                         <p className="text-secondary mt-1">Real-time intelligence on your returns and exchanges.</p>
                     </div>
                 </div>
@@ -55,7 +55,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                             </div>
                             <div className="mt-4">
                                 <p className="text-sm font-medium text-neutral-500">{stat.label}</p>
-                                <div className="text-3xl font-black mt-1 tracking-tight">{stat.value}</div>
+                                <div className="text-3xl font-semibold mt-1 tracking-tight">{stat.value}</div>
                             </div>
                         </Card>
                     ))}
@@ -70,8 +70,8 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                                 Retention Performance
                             </h3>
                             <div className="flex gap-2 text-xs font-bold">
-                                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-neutral-200"></div> Returns</div>
-                                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-neutral-900"></div> Exchanges</div>
+                                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-neutral-300"></div> Returns</div>
+                                <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-primary"></div> Exchanges</div>
                             </div>
                         </div>
                         <div className="h-[300px] w-full min-w-0">
@@ -84,8 +84,8 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                                         cursor={{ fill: '#f5f5f5' }}
                                         contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}
                                     />
-                                    <Bar dataKey="returns" fill="#e5e5e5" radius={[4, 4, 0, 0]} barSize={32} name="Total Returns" />
-                                    <Bar dataKey="exchanges" fill="#171717" radius={[4, 4, 0, 0]} barSize={32} name="Exchanges" />
+                                    <Bar dataKey="returns" fill="#c5c9c1" radius={[4, 4, 0, 0]} barSize={32} name="Total Returns" />
+                                    <Bar dataKey="exchanges" fill="#17302a" radius={[4, 4, 0, 0]} barSize={32} name="Exchanges" />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -95,7 +95,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                     <Card>
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold">Fraud & Trust Alerts</h3>
-                            <Badge variant="outline" className="text-[10px]">Live Stream</Badge>
+                            <Badge variant="outline" className="text-xs">Live Stream</Badge>
                         </div>
                         <div className="space-y-3">
                             {[
@@ -108,15 +108,15 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                                     <div>
                                         <div className="flex items-center gap-2">
                                             <p className="font-bold text-sm">{alert.name}</p>
-                                            <span className="text-[9px] text-neutral-400 font-medium">{alert.time}</span>
+                                            <span className="text-xs text-neutral-400 font-medium">{alert.time}</span>
                                         </div>
-                                        <p className="text-[10px] text-secondary mt-0.5 group-hover:text-neutral-900 transition-colors">{alert.reason}</p>
+                                        <p className="text-xs text-secondary mt-0.5 group-hover:text-neutral-900 transition-colors">{alert.reason}</p>
                                     </div>
-                                    <Badge variant={alert.color as any} className="text-[9px] uppercase font-bold">{alert.status}</Badge>
+                                    <Badge variant={alert.color as any} className="text-xs font-bold">{alert.status}</Badge>
                                 </div>
                             ))}
                         </div>
-                        <button className="w-full py-3 text-center text-xs font-black uppercase tracking-widest text-primary mt-4 hover:bg-primary/5 rounded-xl transition-colors border border-transparent hover:border-primary/10">
+                        <button className="w-full py-3 text-center text-xs font-semibold text-primary mt-4 hover:bg-primary/5 rounded-xl transition-colors border border-transparent hover:border-primary/10">
                             View All Intelligence Reports
                         </button>
                     </Card>

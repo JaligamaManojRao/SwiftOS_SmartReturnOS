@@ -81,7 +81,7 @@ export default function Home() {
       particleCount: 150,
       spread: 70,
       origin: { y: 0.6 },
-      colors: ['#000000', '#3B82F6', '#10B981']
+      colors: ['#17302a', '#8a6a2f', '#d9c28f']
     });
   };
 
@@ -118,10 +118,38 @@ export default function Home() {
     if (role === 'admin') return <AdminView />;
     if (role === 'ops') return <OpsView />;
 
+    if (step === 'ORDER_LOOKUP') {
+      return (
+        <main className="flex-1 grid lg:grid-cols-[1.1fr_1fr]">
+          <section className="relative hidden lg:flex flex-col justify-between gap-12 overflow-hidden bg-primary px-16 py-20 text-white">
+            <div className="pointer-events-none absolute inset-6 rounded-2xl border border-accent/40" />
+            <div className="pointer-events-none absolute -bottom-40 -right-40 h-[32rem] w-[32rem] rounded-full border border-accent/30" />
+            <div className="pointer-events-none absolute -bottom-24 -right-24 h-[32rem] w-[32rem] rounded-full border border-accent/20" />
+            <div className="relative max-w-lg pt-10">
+              <h1 className="font-display text-6xl leading-[1.05] text-white">Returns, handled with care.</h1>
+              <p className="mt-8 max-w-sm text-lg leading-relaxed text-white/70">
+                Exchange for the right size, keep a store credit with a bonus, or send it back. We collect from your door.
+              </p>
+            </div>
+            <ul className="relative max-w-sm space-y-4 pb-6 text-sm text-white/75">
+              <li className="flex gap-3"><span className="mt-2 h-px w-8 bg-accent" />Free collection, no label to print</li>
+              <li className="flex gap-3"><span className="mt-2 h-px w-8 bg-accent" />A decision within seconds of your photo</li>
+              <li className="flex gap-3"><span className="mt-2 h-px w-8 bg-accent" />Store credit never expires</li>
+            </ul>
+          </section>
+          <section className="flex items-center justify-center px-4 py-16 md:px-12">
+            <div className="w-full max-w-md">
+              <OrderLookup onFound={handleLogin} />
+            </div>
+          </section>
+        </main>
+      );
+    }
+
     return (
       <main className="flex-1 flex flex-col items-center py-12 px-4 md:px-8">
         <div className="w-full max-w-2xl">
-          {step !== 'ORDER_LOOKUP' && step !== 'SUCCESS' && (
+          {step !== 'SUCCESS' && (
             <button
               onClick={handleBack}
               className="mb-6 flex items-center gap-2 text-sm font-bold text-secondary hover:text-black transition-colors"
@@ -163,8 +191,8 @@ export default function Home() {
 
       <footer className="py-12 px-8 border-t border-border mt-auto">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
-          <p className="text-xs font-bold text-secondary uppercase tracking-widest">&copy; {new Date().getFullYear()} SwiftOS Enterprise. All Rights Reserved.</p>
-          <div className="flex gap-8 text-[10px] font-black uppercase text-secondary tracking-tighter">
+          <p className="text-xs font-bold text-secondary">&copy; {new Date().getFullYear()} SwiftOS Enterprise. All Rights Reserved.</p>
+          <div className="flex gap-8 text-xs font-semibold text-secondary tracking-tighter">
             <a href="#privacy" className="hover:text-primary">Privacy Policy</a>
             <a href="#terms" className="hover:text-primary">Terms of Service</a>
             <a href="#gdpr" className="hover:text-primary">GDPR Compliance</a>

@@ -46,14 +46,14 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
                 <div className="bg-primary/5 p-3 rounded-2xl inline-flex items-center justify-center mb-4">
                     <ShieldCheck className="w-8 h-8 text-primary" />
                 </div>
-                <h1 className="text-3xl font-black tracking-tight">Portal Secure Login</h1>
-                <p className="text-secondary text-sm">Access your orders and manage returns with bi-factor auth.</p>
+                <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
+                <p className="text-secondary text-sm">Sign in with your email to see your orders and start a return.</p>
             </div>
 
             {!showOtp ? (
                 <form onSubmit={handleInitialSubmit} className="space-y-4">
                     <div className="space-y-1.5">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-secondary ml-1">Email or Phone</label>
+                        <label className="text-xs font-semibold text-secondary ml-1">Email address</label>
                         <Input
                             required
                             type="email"
@@ -65,16 +65,16 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
                         />
                     </div>
                     {error && <p role="alert" className="text-xs font-bold text-red-600 ml-1">{error}</p>}
-                    <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-xs" disabled={loading}>
-                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <>Send One-Time Password <ArrowRight className="ml-2 w-4 h-4" /></>}
+                    <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-xs" disabled={loading}>
+                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : <>Send my code <ArrowRight className="ml-2 w-4 h-4" /></>}
                     </Button>
                 </form>
             ) : (
                 <form onSubmit={handleOtpSubmit} className="space-y-4 animate-in fade-in slide-in-from-right-4">
                     <div className="space-y-1.5">
                         <div className="flex justify-between items-center mb-1">
-                            <label className="text-[10px] font-black uppercase tracking-widest text-secondary ml-1">Verification Code</label>
-                            <button type="button" onClick={() => { setShowOtp(false); setOtp(""); setError(""); }} className="text-[10px] font-black uppercase text-primary hover:underline">Edit Email</button>
+                            <label className="text-xs font-semibold text-secondary ml-1">Verification code</label>
+                            <button type="button" onClick={() => { setShowOtp(false); setOtp(""); setError(""); }} className="text-xs font-semibold text-primary hover:underline">Change email</button>
                         </div>
                         <Input
                             required
@@ -83,14 +83,14 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
                             onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
                             inputMode="numeric"
                             autoComplete="one-time-code"
-                            className="h-12 text-center text-2xl font-black tracking-[1em] border-neutral-200 focus:border-primary transition-all rounded-xl"
+                            className="h-12 text-center text-2xl font-semibold border-neutral-200 focus:border-primary transition-all rounded-xl"
                             maxLength={4}
                         />
-                        <p className="text-[10px] text-center text-secondary font-medium mt-2">Code sent to {email}</p>
+                        <p className="text-xs text-center text-secondary font-medium mt-2">Code sent to {email}</p>
                     </div>
                     {error && <p role="alert" className="text-xs font-bold text-red-600 text-center">{error}</p>}
-                    <Button type="submit" className="w-full h-12 rounded-xl font-black uppercase tracking-widest text-xs" disabled={loading || otp.length !== 4}>
-                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Verify & Access Portal"}
+                    <Button type="submit" className="w-full h-12 rounded-xl font-semibold text-xs" disabled={loading || otp.length !== 4}>
+                        {loading ? <Loader2 className="animate-spin w-4 h-4" /> : "Sign in"}
                     </Button>
                 </form>
             )}
@@ -98,12 +98,12 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
             <div className="mt-8 pt-6 border-t border-border flex justify-between items-center">
                 <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    <span className="text-[10px] font-black text-secondary uppercase">API Secure</span>
+                    <span className="text-xs font-semibold text-secondary">Secure connection</span>
                 </div>
                 <div className="flex items-center gap-1 opacity-50 grayscale">
-                    <span className="text-[10px] font-bold text-secondary mr-1">Compliance:</span>
-                    <Badge className="text-[8px] px-1 py-0">GDPR</Badge>
-                    <Badge className="text-[8px] px-1 py-0">PCI-DSS</Badge>
+                    <span className="text-xs font-bold text-secondary mr-1">Compliance:</span>
+                    <Badge className="text-xs px-1 py-0">GDPR</Badge>
+                    <Badge className="text-xs px-1 py-0">PCI-DSS</Badge>
                 </div>
             </div>
         </Card>

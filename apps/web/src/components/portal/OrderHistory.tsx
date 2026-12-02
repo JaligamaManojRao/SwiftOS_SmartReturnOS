@@ -11,7 +11,7 @@ export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHi
         <div className="space-y-6">
             <div className="flex justify-between items-end mb-8">
                 <div>
-                    <h2 className="text-2xl font-black">Your Orders</h2>
+                    <h2 className="text-2xl font-semibold">Your Orders</h2>
                     <p className="text-secondary text-sm">Select an order to start a return or view tracking.</p>
                 </div>
             </div>
@@ -39,8 +39,8 @@ export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHi
                                 </div>
                                 <div>
                                     <div className="flex items-center gap-2">
-                                        <span className="text-sm font-black tracking-tight">{order.id}</span>
-                                        <Badge variant={order.status === 'delivered' ? 'success' : 'default'} className="text-[10px] uppercase">
+                                        <span className="text-sm font-semibold tracking-tight">{order.id}</span>
+                                        <Badge variant={order.status === 'delivered' ? 'success' : 'default'} className="text-xs">
                                             {order.status}
                                         </Badge>
                                     </div>
@@ -48,13 +48,13 @@ export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHi
                                 </div>
                             </div>
                             <div className="text-right">
-                                <p className="font-black">${order.total.toFixed(2)}</p>
+                                <p className="font-semibold">${order.total.toFixed(2)}</p>
                                 {order.returnWindowDays > 0 && order.status === 'delivered' ? (
-                                    <p className="text-[10px] font-bold text-orange-600 uppercase flex items-center justify-end gap-1">
+                                    <p className="text-xs font-bold text-orange-600 flex items-center justify-end gap-1">
                                         <Clock className="w-3 h-3" /> {order.returnWindowDays} days left
                                     </p>
                                 ) : order.status === 'delivered' && (
-                                    <p className="text-[10px] font-bold text-red-600 uppercase">Return Window Closed</p>
+                                    <p className="text-xs font-bold text-red-600">Return Window Closed</p>
                                 )}
                             </div>
                         </div>
@@ -86,7 +86,7 @@ export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHi
                             </div>
                             <span
                                 className={cn(
-                                    "flex items-center gap-1 text-sm font-black uppercase tracking-wider group-hover:translate-x-1 transition-transform",
+                                    "flex items-center gap-1 text-sm font-semibold   group-hover:translate-x-1 transition-transform",
                                     canReturn(order) ? "text-primary" : "text-secondary cursor-not-allowed opacity-50"
                                 )}
                             >

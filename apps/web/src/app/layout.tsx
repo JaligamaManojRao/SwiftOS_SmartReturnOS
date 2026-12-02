@@ -1,10 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import { Bodoni_Moda, Hanken_Grotesk } from "next/font/google";
 import "./globals.css";
 import { BrandProvider } from "@/components/BrandProvider";
 
-const inter = Inter({
-  variable: "--font-inter",
+const sans = Hanken_Grotesk({
+  variable: "--font-sans",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+const display = Bodoni_Moda({
+  variable: "--font-display",
   subsets: ["latin"],
   display: "swap",
 });
@@ -17,7 +23,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#111111",
+  themeColor: "#17302a",
 };
 
 export default function RootLayout({
@@ -27,7 +33,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} font-sans antialiased`}>
+      <body className={`${sans.variable} ${display.variable} font-sans antialiased`}>
         <BrandProvider>{children}</BrandProvider>
       </body>
     </html>

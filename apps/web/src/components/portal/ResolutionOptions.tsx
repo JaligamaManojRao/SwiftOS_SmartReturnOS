@@ -7,9 +7,9 @@ export function ResolutionOptions({ item, reason, onSelect }: { item: any, reaso
             <div className="text-center mb-8">
                 <div className="inline-flex items-center gap-2 px-3 py-1 bg-green-50 text-green-700 rounded-full mb-4 border border-green-100">
                     <ShieldCheck className="w-3 h-3" />
-                    <span className="text-[9px] font-black uppercase tracking-widest">Enterprise Eligibility: Approved</span>
+                    <span className="text-xs font-semibold">Enterprise Eligibility: Approved</span>
                 </div>
-                <h1 className="text-3xl font-black tracking-tight">How can we fix this?</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">How can we fix this?</h1>
                 <p className="text-secondary text-sm">Our <strong>ValueEngine</strong> suggests the best options for your profile.</p>
             </div>
 
@@ -19,7 +19,7 @@ export function ResolutionOptions({ item, reason, onSelect }: { item: any, reaso
                     className="relative border-2 border-primary ring-2 ring-primary/5 cursor-pointer hover:bg-primary/[0.02] transition-all p-0 overflow-hidden group"
                     onClick={() => onSelect("Instant Exchange")}
                 >
-                    <div className="bg-primary text-white text-[10px] uppercase font-black tracking-widest px-4 py-2 flex justify-between items-center">
+                    <div className="bg-primary text-white text-xs font-semibold px-4 py-2 flex justify-between items-center">
                         <div className="flex items-center gap-1.5">
                             <Star className="w-3 h-3 fill-current" />
                             Elite Recommendation
@@ -35,16 +35,16 @@ export function ResolutionOptions({ item, reason, onSelect }: { item: any, reaso
                         </div>
                         <div>
                             <div className="flex items-center gap-2">
-                                <h3 className="font-black text-lg uppercase tracking-tight">Instant Exchange</h3>
+                                <h3 className="font-semibold text-lg tracking-tight">Instant Exchange</h3>
                             </div>
                             <p className="text-sm text-secondary mt-1 leading-relaxed">Exchange for the correct size. <strong>Dispatched today</strong> via Express Logistics.</p>
                             <div className="flex gap-4 mt-4">
-                                <div className="flex items-center gap-1 text-[10px] font-bold text-green-700">
-                                    <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-[8px]">✓</div>
+                                <div className="flex items-center gap-1 text-xs font-bold text-green-700">
+                                    <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-xs">✓</div>
                                     Zero Fee
                                 </div>
-                                <div className="flex items-center gap-1 text-[10px] font-bold text-green-700">
-                                    <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-[8px]">✓</div>
+                                <div className="flex items-center gap-1 text-xs font-bold text-green-700">
+                                    <div className="w-4 h-4 rounded-full bg-green-100 flex items-center justify-center text-xs">✓</div>
                                     Home Collection
                                 </div>
                             </div>
@@ -62,11 +62,11 @@ export function ResolutionOptions({ item, reason, onSelect }: { item: any, reaso
                     </div>
                     <div>
                         <div className="flex items-center gap-2 mb-1">
-                            <h3 className="font-black text-sm uppercase">Store Credit + Bonus</h3>
-                            <Badge className="bg-green-100 text-green-700 border-none font-black text-[9px] uppercase">Best Value</Badge>
+                            <h3 className="font-semibold text-sm">Store Credit + Bonus</h3>
+                            <Badge className="bg-green-100 text-green-700 border-none font-semibold text-xs">Best Value</Badge>
                         </div>
                         <p className="text-sm text-secondary leading-relaxed">Get <strong>${(item.price * 1.15).toFixed(2)}</strong> credit including a <strong>$15 bonus</strong>. Issued instantly to your SwiftOS Wallet.</p>
-                        <div className="mt-2 flex items-center gap-1 text-[10px] font-bold text-primary italic">
+                        <div className="mt-2 flex items-center gap-1 text-xs font-bold text-primary">
                             <Zap className="w-3 h-3 fill-current" /> Never Expires
                         </div>
                     </div>
@@ -81,16 +81,16 @@ export function ResolutionOptions({ item, reason, onSelect }: { item: any, reaso
                         <Undo2 className="w-7 h-7 text-neutral-400" />
                     </div>
                     <div>
-                        <h3 className="font-black text-sm uppercase">Original Payment Method</h3>
+                        <h3 className="font-semibold text-sm">Original Payment Method</h3>
                         <p className="text-sm text-secondary leading-relaxed">Refund to your Visa ending in 4242. Estimated arrival: 7-10 business days.</p>
-                        <div className="mt-2 text-[10px] font-bold text-red-500 uppercase flex items-center gap-1">
+                        <div className="mt-2 text-xs font-bold text-red-500 flex items-center gap-1">
                             Manual Inspection Required
                         </div>
                     </div>
                 </Card>
             </div>
 
-            <div className="flex items-center justify-center gap-2 text-[10px] font-black uppercase text-secondary mt-8 opacity-50">
+            <div className="flex items-center justify-center gap-2 text-xs font-semibold text-secondary mt-8 opacity-50">
                 <Leaf className="w-3 h-3" />
                 Exchanges reduce carbon footprint by 42%
             </div>

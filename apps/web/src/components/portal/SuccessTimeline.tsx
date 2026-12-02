@@ -20,13 +20,13 @@ export function SuccessTimeline({ trackingNumber, resolution }: { trackingNumber
                 <div className="w-20 h-20 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 scale-110 animate-bounce">
                     <CheckCircle2 className="w-10 h-10" />
                 </div>
-                <h1 className="text-3xl font-black tracking-tight">{resolution} Confirmed!</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">{resolution} Confirmed!</h1>
                 <p className="text-secondary max-w-sm mx-auto">
                     Your return has been processed. Our agent will collect the item from your doorstep.
                 </p>
                 <div className="inline-block px-4 py-2 bg-neutral-100 rounded-full">
-                    <span className="text-xs font-black uppercase tracking-widest text-secondary mr-2">Track ID:</span>
-                    <span className="text-sm font-black text-primary font-mono">{trackingNumber}</span>
+                    <span className="text-xs font-semibold text-secondary mr-2">Track ID:</span>
+                    <span className="text-sm font-semibold text-primary font-mono">{trackingNumber}</span>
                 </div>
             </div>
 
@@ -48,12 +48,12 @@ export function SuccessTimeline({ trackingNumber, resolution }: { trackingNumber
                             <div className="flex-1 pt-1">
                                 <div className="flex justify-between items-start">
                                     <h4 className={cn(
-                                        "font-black text-sm uppercase tracking-wider",
+                                        "font-semibold text-sm  ",
                                         step.status === 'pending' ? "text-neutral-400" : "text-primary"
                                     )}>
                                         {step.label}
                                     </h4>
-                                    <p className="text-[10px] font-bold text-secondary">{step.date}</p>
+                                    <p className="text-xs font-bold text-secondary">{step.date}</p>
                                 </div>
                                 {step.status === 'current' && (
                                     <motion.div
@@ -63,9 +63,9 @@ export function SuccessTimeline({ trackingNumber, resolution }: { trackingNumber
                                     >
                                         <div className="flex items-center gap-2 mb-2">
                                             <Truck className="w-3 h-3 text-primary" />
-                                            <span className="text-[10px] font-black text-primary uppercase">Estimated Collection</span>
+                                            <span className="text-xs font-semibold text-primary">Estimated Collection</span>
                                         </div>
-                                        <p className="text-xs text-secondary font-medium italic">Our specialist "Rahul" is assigned to your area tomorrow.</p>
+                                        <p className="text-xs text-secondary font-medium">Our specialist "Rahul" is assigned to your area tomorrow.</p>
                                     </motion.div>
                                 )}
                             </div>
@@ -80,18 +80,18 @@ export function SuccessTimeline({ trackingNumber, resolution }: { trackingNumber
                         <Leaf className="w-6 h-6 text-green-600" />
                     </div>
                     <div>
-                        <h4 className="font-black text-sm text-green-900 uppercase tracking-tight">Eco-Impact</h4>
+                        <h4 className="font-semibold text-sm text-green-900 tracking-tight">Eco-Impact</h4>
                         <p className="text-xs text-green-800">You saved <strong>0.4kg of CO2</strong> by choosing our Smart Rerouting logistics.</p>
                     </div>
                 </Card>
 
-                <Card className="flex items-center gap-4 bg-blue-50/50 border-blue-100">
-                    <div className="bg-blue-100 p-3 rounded-2xl">
-                        <MapPin className="w-6 h-6 text-blue-600" />
+                <Card className="flex items-center gap-4 bg-primary/5 border-primary/15">
+                    <div className="bg-primary/10 p-3 rounded-2xl">
+                        <MapPin className="w-6 h-6 text-primary" />
                     </div>
                     <div>
-                        <h4 className="font-black text-sm text-blue-900 uppercase tracking-tight">Rerouted To</h4>
-                        <p className="text-xs text-blue-800">Item will be sent to <strong>Mumbai Hub</strong> for instant sanitization and restock.</p>
+                        <h4 className="font-semibold text-sm text-primary tracking-tight">Rerouted To</h4>
+                        <p className="text-xs text-primary">Item will be sent to <strong>Mumbai Hub</strong> for instant sanitization and restock.</p>
                     </div>
                 </Card>
             </div>

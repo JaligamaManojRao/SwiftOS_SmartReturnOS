@@ -25,17 +25,17 @@ export function DemoControls({ role, setRole }: { role: UserRole, setRole: (role
 
             {isOpen && (
                 <div className="absolute bottom-16 right-0 bg-white border border-border p-4 rounded-2xl shadow-xl w-64 animate-slide-up">
-                    <h3 className="text-sm font-bold mb-4 uppercase tracking-wider text-secondary">Demo Controls</h3>
+                    <h3 className="text-sm font-bold mb-4 text-secondary">Demo Controls</h3>
 
                     <div className="space-y-4">
                         <div>
-                            <p className="text-[10px] font-black uppercase text-secondary mb-2">Switch Brand</p>
+                            <p className="text-xs font-semibold text-secondary mb-2">Switch Brand</p>
                             <div className="grid grid-cols-3 gap-2">
                                 {Object.keys(BRANDS).map((b) => (
                                     <button
                                         key={b}
                                         onClick={() => setBrand(BRANDS[b])}
-                                        className="p-1 border border-border rounded-lg hover:border-primary transition-colors text-[10px] font-medium"
+                                        className="p-1 border border-border rounded-lg hover:border-primary transition-colors text-xs font-medium"
                                     >
                                         {b.toUpperCase()}
                                     </button>
@@ -44,7 +44,7 @@ export function DemoControls({ role, setRole }: { role: UserRole, setRole: (role
                         </div>
 
                         <div>
-                            <p className="text-[10px] font-black uppercase text-secondary mb-2">User Role</p>
+                            <p className="text-xs font-semibold text-secondary mb-2">User Role</p>
                             <div className="space-y-2">
                                 <button
                                     onClick={() => setRole('customer')}

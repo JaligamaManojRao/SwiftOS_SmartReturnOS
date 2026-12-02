@@ -41,7 +41,7 @@ export function SuccessPage({ resolution, item }: { resolution: string, item: Pr
             </div>
 
             <div>
-                <h1 className="text-3xl font-black mb-2">Resolution Confirmed</h1>
+                <h1 className="text-3xl font-semibold mb-2">Resolution Confirmed</h1>
                 <p className="text-secondary">Your {resolution} is being processed.</p>
             </div>
 
@@ -58,11 +58,11 @@ export function SuccessPage({ resolution, item }: { resolution: string, item: Pr
 
                 <div className="grid grid-cols-2 gap-4">
                     <div>
-                        <p className="text-[10px] uppercase font-bold text-secondary tracking-widest">Pickup Date</p>
+                        <p className="text-xs font-bold text-secondary">Pickup Date</p>
                         <p className="font-bold text-sm">Tomorrow</p>
                     </div>
                     <div>
-                        <p className="text-[10px] uppercase font-bold text-secondary tracking-widest">Tracking Status</p>
+                        <p className="text-xs font-bold text-secondary">Tracking Status</p>
                         <Badge variant="success">Awaiting Pickup</Badge>
                     </div>
                 </div>

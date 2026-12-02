@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils"
 export function Card({ className, children, ...props }: React.HTMLAttributes<HTMLDivElement>) {
     return (
         <div
-            className={cn("rounded-2xl border border-border bg-white shadow-sm p-6", className)}
+            className={cn("rounded-2xl border border-border bg-card shadow-sm p-6", className)}
             {...props}
         >
             {children}
@@ -14,10 +14,10 @@ export function Card({ className, children, ...props }: React.HTMLAttributes<HTM
 
 export function Badge({ className, variant = 'default', children, ...props }: React.HTMLAttributes<HTMLDivElement> & { variant?: 'default' | 'success' | 'warning' | 'error' | 'outline' }) {
     const variants = {
-        default: 'bg-neutral-100 text-neutral-900',
-        success: 'bg-green-50 text-green-700 border-green-200',
+        default: 'bg-neutral-100 text-neutral-800 border-transparent',
+        success: 'bg-emerald-50 text-emerald-800 border-emerald-200',
         warning: 'bg-yellow-50 text-yellow-700 border-yellow-200',
-        error: 'bg-red-50 text-red-700 border-red-200',
+        error: 'bg-red-50 text-[#8e2c2c] border-red-200',
         outline: 'border border-border text-neutral-600',
     }
 
@@ -49,14 +49,14 @@ export function Tabs({ tabs, activeTab, onChange, className }: { tabs: { id: str
                     key={tab.id}
                     onClick={() => onChange(tab.id)}
                     className={cn(
-                        "px-6 py-3 text-sm font-medium transition-all relative whitespace-nowrap flex items-center gap-2",
+                        "px-6 py-3 text-sm font-medium transition-all relative whitespace-nowrap flex items-center gap-2 tracking-wide",
                         activeTab === tab.id ? "text-primary" : "text-secondary hover:text-foreground"
                     )}
                 >
                     {tab.icon}
                     {tab.label}
                     {activeTab === tab.id && (
-                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-primary animate-in fade-in slide-in-from-left-2" />
+                        <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-accent animate-in fade-in slide-in-from-left-2" />
                     )}
                 </button>
             ))}

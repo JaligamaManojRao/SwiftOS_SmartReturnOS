@@ -20,13 +20,13 @@ export const DEFAULT_BRAND_CONFIG: BrandConfig = {
     name: "Swift Premium",
     logo: "/logo.svg", // Placeholder for now
     colors: {
-        primary: "#000000", // Sleek Black
-        secondary: "#666666",
-        accent: "#3B82F6", // Reliable Blue
-        background: "#ffffff",
-        foreground: "#0a0a0a",
+        primary: "#17302a", // Bottle green
+        secondary: "#5d6259",
+        accent: "#8a6a2f", // Brass
+        background: "#f3f4f2",
+        foreground: "#1a1e1b",
     },
-    font: "var(--font-inter)",
+    font: "var(--font-sans)",
     tone: "premium",
     currency: {
         code: "USD",
@@ -43,10 +43,10 @@ export const BRANDS: Record<string, BrandConfig> = {
             primary: "#ff6400", // Nike Orange
             secondary: "#111111",
             accent: "#ff6400",
-            background: "#ffffff",
+            background: "#f3f4f2",
             foreground: "#111111",
         },
-        font: "var(--font-inter)",
+        font: "var(--font-sans)",
         tone: "premium",
         currency: { code: "USD", symbol: "$" },
     },
@@ -57,10 +57,10 @@ export const BRANDS: Record<string, BrandConfig> = {
             primary: "#ff0080", // Nykaa Pink
             secondary: "#333333",
             accent: "#ff0080",
-            background: "#ffffff",
+            background: "#f3f4f2",
             foreground: "#333333",
         },
-        font: "var(--font-inter)",
+        font: "var(--font-sans)",
         tone: "friendly",
         currency: { code: "INR", symbol: "₹" },
     },

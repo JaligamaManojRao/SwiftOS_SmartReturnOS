@@ -57,7 +57,7 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                     <ShieldCheck className="w-10 h-10 text-neutral-400 animate-pulse" />
                 </div>
                 <div className="space-y-2">
-                    <h2 className="text-2xl font-black tracking-tight uppercase">Checking Eligibility</h2>
+                    <h2 className="text-2xl font-semibold tracking-tight">Checking Eligibility</h2>
                     <p className="text-secondary text-sm font-medium">Verifying return history and trust score...</p>
                 </div>
             </div>
@@ -70,9 +70,9 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                 <div className="text-center mb-8">
                     <div className="inline-flex items-center gap-2 px-3 py-1 bg-primary/5 text-primary rounded-full mb-4">
                         <CameraIcon className="w-4 h-4" />
-                        <span className="text-[10px] font-black uppercase tracking-widest">Visual Verification Required</span>
+                        <span className="text-xs font-semibold">Visual Verification Required</span>
                     </div>
-                    <h1 className="text-3xl font-black tracking-tight">Proof of Condition</h1>
+                    <h1 className="text-3xl font-semibold tracking-tight">Proof of Condition</h1>
                     <p className="text-secondary text-sm">Great news! You are eligible for a return. Please upload a photo to verify condition.</p>
                 </div>
 
@@ -83,7 +83,7 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                     {uploading ? (
                         <div className="space-y-4">
                             <Loader2 className="w-10 h-10 mx-auto animate-spin text-primary" />
-                            <p className="text-xs font-black uppercase text-primary tracking-widest">Uploading Securely...</p>
+                            <p className="text-xs font-semibold text-primary">Uploading Securely...</p>
                         </div>
                     ) : (
                         <div className="space-y-4">
@@ -91,7 +91,7 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                                 <Upload className="w-8 h-8" />
                             </div>
                             <div>
-                                <p className="text-lg font-black uppercase tracking-tight">Tap to Upload Photo</p>
+                                <p className="text-lg font-semibold tracking-tight">Tap to Upload Photo</p>
                                 <p className="text-sm text-secondary mt-1">AI will verify the product condition instantly</p>
                             </div>
                         </div>
@@ -119,7 +119,7 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                     </div>
                 </div>
                 <div className="space-y-2">
-                    <h2 className="text-2xl font-black tracking-tight uppercase">AI Verification</h2>
+                    <h2 className="text-2xl font-semibold tracking-tight">AI Verification</h2>
                     <p className="text-secondary text-sm font-medium">Analyzing condition against catalog images...</p>
                     <div className="max-w-xs mx-auto mt-4 px-8">
                         <Progress value={progress} />
@@ -134,9 +134,9 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
         <div className="space-y-6 animate-in zoom-in-95 duration-500">
             <div className="text-center mb-8">
                 <div className="flex justify-center mb-4">
-                    <Badge className="bg-neutral-100 text-neutral-600 border-none text-[10px] font-black uppercase">Decision Finalized</Badge>
+                    <Badge className="bg-neutral-100 text-neutral-600 border-none text-xs font-semibold">Decision Finalized</Badge>
                 </div>
-                <h1 className="text-3xl font-black tracking-tight">Verification Result</h1>
+                <h1 className="text-3xl font-semibold tracking-tight">Verification Result</h1>
             </div>
 
             <Card className="flex items-center justify-between p-5 bg-neutral-50/50 border-neutral-200">
@@ -145,8 +145,8 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                         <ShieldCheck className={`w-6 h-6 ${isTier1 ? 'text-green-600' : isTier2 ? 'text-yellow-600' : 'text-red-600'}`} />
                     </div>
                     <div>
-                        <p className="text-[10px] font-black uppercase tracking-widest text-secondary">Trust Rating</p>
-                        <p className={`font-black text-xl ${isTier1 ? 'text-green-600' : isTier2 ? 'text-yellow-600' : 'text-red-600'}`}>
+                        <p className="text-xs font-semibold text-secondary">Trust Rating</p>
+                        <p className={`font-semibold text-xl ${isTier1 ? 'text-green-600' : isTier2 ? 'text-yellow-600' : 'text-red-600'}`}>
                             {score}/100 ({isTier1 ? 'TIER 1' : isTier2 ? 'TIER 2' : 'TIER 3'})
                         </p>
                     </div>
@@ -159,7 +159,7 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
                     <div>
                         <div className="flex items-center gap-2 mb-1">
                             <CheckCircle2 className="w-4 h-4 text-green-600" />
-                            <span className="text-xs font-black uppercase text-green-600">Damage Confirmed</span>
+                            <span className="text-xs font-semibold text-green-600">Damage Confirmed</span>
                         </div>
                         <p className="text-xs text-secondary font-medium">AI successfully matched the damage pattern.</p>
                     </div>
@@ -167,52 +167,52 @@ export function DecisionEngine({ item, reason, user, onNext }: { item: any, reas
             )}
 
             {isTier1 && (
-                <div className="bg-green-50 border border-green-100 rounded-3xl p-6 text-center space-y-4">
+                <div className="bg-green-50 border border-green-100 rounded-2xl p-6 text-center space-y-4">
                     <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
                         <Zap className="w-8 h-8 text-green-600 fill-green-600" />
                     </div>
                     <div>
-                        <h3 className="text-xl font-black text-green-800 uppercase tracking-tight">Instant Approval</h3>
+                        <h3 className="text-xl font-semibold text-green-800 tracking-tight">Instant Approval</h3>
                         <p className="text-green-700 text-sm mt-2 leading-relaxed">
                             Your strong history qualifies you for <strong>immediate resolution</strong>. No manual review is needed.
                         </p>
                     </div>
-                    <Button onClick={onNext} className="w-full bg-green-600 hover:bg-green-700 text-white font-black uppercase tracking-widest py-6 rounded-2xl shadow-lg shadow-green-200">
+                    <Button onClick={onNext} className="w-full bg-green-600 hover:bg-green-700 text-white font-semibold py-6 rounded-2xl shadow-lg shadow-green-200">
                         Select Resolution
                     </Button>
                 </div>
             )}
 
             {isTier2 && (
-                <div className="bg-yellow-50 border border-yellow-100 rounded-3xl p-6 text-center space-y-4">
+                <div className="bg-yellow-50 border border-yellow-100 rounded-2xl p-6 text-center space-y-4">
                     <div className="bg-yellow-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
                         <Clock className="w-8 h-8 text-yellow-600" />
                     </div>
                     <div>
-                        <h3 className="text-xl font-black text-yellow-800 uppercase tracking-tight">Manual Review Required</h3>
+                        <h3 className="text-xl font-semibold text-yellow-800 tracking-tight">Manual Review Required</h3>
                         <p className="text-yellow-700 text-sm mt-2 leading-relaxed">
                             Based on your profile, this request requires a <strong>brief team review</strong>. We've submitted your evidence.
                         </p>
                     </div>
-                    <Button disabled className="w-full bg-yellow-400 text-yellow-900 border-none opacity-50 font-black uppercase tracking-widest py-6 rounded-2xl cursor-not-allowed">
+                    <Button disabled className="w-full bg-yellow-400 text-yellow-900 border-none opacity-50 font-semibold py-6 rounded-2xl cursor-not-allowed">
                         Under Review (24-48h)
                     </Button>
-                    <p className="text-[10px] font-bold text-yellow-600 uppercase">You will be notified via email</p>
+                    <p className="text-xs font-bold text-yellow-600">You will be notified via email</p>
                 </div>
             )}
 
             {isTier3 && (
-                <div className="bg-red-50 border border-red-100 rounded-3xl p-6 text-center space-y-4">
+                <div className="bg-red-50 border border-red-100 rounded-2xl p-6 text-center space-y-4">
                     <div className="bg-red-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto">
                         <XCircle className="w-8 h-8 text-red-600" />
                     </div>
                     <div>
-                        <h3 className="text-xl font-black text-red-800 uppercase tracking-tight">Request Denied</h3>
+                        <h3 className="text-xl font-semibold text-red-800 tracking-tight">Request Denied</h3>
                         <p className="text-red-700 text-sm mt-2 leading-relaxed">
                             We cannot process an automated return for this order due to low trust score.
                         </p>
                     </div>
-                    <Button className="w-full bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 font-black uppercase tracking-widest py-6 rounded-2xl">
+                    <Button className="w-full bg-white border-2 border-red-100 text-red-600 hover:bg-red-50 font-semibold py-6 rounded-2xl">
                         Contact Support Team
                     </Button>
                 </div>

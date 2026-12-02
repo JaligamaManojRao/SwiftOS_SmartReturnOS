@@ -33,7 +33,7 @@ export default function AdminDashboard() {
             <main className="flex-1 p-8 max-w-7xl mx-auto w-full space-y-8">
                 <div className="flex items-center justify-between">
                     <div>
-                        <h1 className="text-3xl font-black tracking-tight">SwiftOS Dashboard</h1>
+                        <h1 className="text-3xl font-semibold tracking-tight">SwiftOS Dashboard</h1>
                         <p className="text-secondary mt-1">Real-time intelligence on your returns and exchanges.</p>
                     </div>
                     <Link href="/">
@@ -61,7 +61,7 @@ export default function AdminDashboard() {
                             </div>
                             <div className="mt-4">
                                 <p className="text-sm font-medium text-neutral-500">{stat.label}</p>
-                                <div className="text-2xl font-black mt-1">{stat.value}</div>
+                                <div className="text-2xl font-semibold mt-1">{stat.value}</div>
                             </div>
                         </Card>
                     ))}
@@ -84,8 +84,8 @@ export default function AdminDashboard() {
                                         cursor={{ fill: '#f5f5f5' }}
                                         contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.1)' }}
                                     />
-                                    <Bar dataKey="returns" fill="#eee" radius={[4, 4, 0, 0]} barSize={40} name="Total Returns" />
-                                    <Bar dataKey="exchanges" fill="#111" radius={[4, 4, 0, 0]} barSize={40} name="Exchanges" />
+                                    <Bar dataKey="returns" fill="#c5c9c1" radius={[4, 4, 0, 0]} barSize={40} name="Total Returns" />
+                                    <Bar dataKey="exchanges" fill="#17302a" radius={[4, 4, 0, 0]} barSize={40} name="Exchanges" />
                                 </BarChart>
                             </ResponsiveContainer>
                         </div>
@@ -103,7 +103,7 @@ export default function AdminDashboard() {
                                 <div key={i} className="flex items-center justify-between p-3 border border-border rounded-xl">
                                     <div>
                                         <p className="font-bold text-sm">{alert.name}</p>
-                                        <p className="text-[10px] text-secondary">{alert.reason}</p>
+                                        <p className="text-xs text-secondary">{alert.reason}</p>
                                     </div>
                                     <Badge variant={alert.color as any}>{alert.status}</Badge>
                                 </div>

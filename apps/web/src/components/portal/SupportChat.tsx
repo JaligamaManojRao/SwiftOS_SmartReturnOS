@@ -39,8 +39,8 @@ export function SupportChat() {
                         <div className="flex items-center gap-2">
                             <Bot className="w-5 h-5" />
                             <div>
-                                <p className="text-xs font-black uppercase">SwiftOS Assistant</p>
-                                <p className="text-[10px] opacity-80">AI-Powered Support</p>
+                                <p className="text-xs font-semibold">SwiftOS Assistant</p>
+                                <p className="text-xs opacity-80">AI-Powered Support</p>
                             </div>
                         </div>
                         <button aria-label="Close chat" onClick={() => setIsOpen(false)}><X className="w-4 h-4" /></button>

@@ -39,13 +39,13 @@ export function ReasonSelection({ item, onNext }: { item: Product, onNext: (reas
             </div>
 
             {isSizeIssue && (
-                <Card className="bg-blue-50/50 border-blue-100 flex gap-3 animate-slide-up">
-                    <div className="bg-blue-100 p-2 rounded-lg h-fit">
-                        <Sparkles className="w-5 h-5 text-blue-600" />
+                <Card className="bg-primary/5 border-primary/15 flex gap-3 animate-slide-up">
+                    <div className="bg-primary/10 p-2 rounded-lg h-fit">
+                        <Sparkles className="w-5 h-5 text-primary" />
                     </div>
                     <div>
-                        <h4 className="font-semibold text-blue-900 text-sm">Smart Recommendation</h4>
-                        <p className="text-blue-800 text-xs mt-1">
+                        <h4 className="font-semibold text-primary text-sm">Smart Recommendation</h4>
+                        <p className="text-primary text-xs mt-1">
                             Based on your previous orders and feedback for the {item.name},
                             <strong> Size M</strong> may fit you better than your current {item.size}.
                         </p>
