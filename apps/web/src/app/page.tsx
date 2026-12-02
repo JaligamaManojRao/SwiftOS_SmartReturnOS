@@ -74,7 +74,7 @@ export default function Home() {
   };
 
   const handleReturnComplete = (res: string) => {
-    setResolution(res);
+    setResolution(res === 'refund' ? 'Refund' : 'Exchange');
     setTrackingNumber("RET-" + crypto.randomUUID().slice(0, 8).toUpperCase());
     nextStep('SUCCESS');
     confetti({
