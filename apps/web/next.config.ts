@@ -1,10 +1,15 @@
 import type { NextConfig } from "next";
 import path from "node:path";
+import { loadEnvConfig } from "@next/env";
+
+// Monorepo: read .env from the repo root, not just apps/web.
+loadEnvConfig(path.join(__dirname, "../.."), process.env.NODE_ENV !== "production", console, true);
 
 const nextConfig: NextConfig = {
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../../"),
   transpilePackages: ["@swiftos/shared"],
+  serverExternalPackages: ["pg"],
   poweredByHeader: false,
   reactStrictMode: true,
   images: {

@@ -2,7 +2,7 @@
 
 SwiftOS is an exchange-first returns platform for D2C brands. Customers return or exchange items through a guided flow with photo verification, and staff review every request in a live "Command Center". Admins see the ROI of keeping revenue through exchanges and store credit.
 
-> **Status:** demo / prototype. Data is in-memory, login is a fixed demo OTP, and AI analysis falls back to a heuristic unless you provide a Gemini key. See [Limitations](#limitations).
+> **Status:** working prototype backed by PostgreSQL with real sessions and role-based access. Photo analysis falls back to a simple heuristic unless you provide a Gemini key. See [Limitations](#limitations).
 
 ## Contents
 
@@ -19,17 +19,17 @@ SwiftOS is an exchange-first returns platform for D2C brands. Customers return o
 ## Features
 
 **Customers**
-- Email + one-time-password sign-in, order history with return-window countdown
+- Sign in with an emailed 6-digit code; order history with return-window countdown
 - Return *or* exchange per item, with a reason step and a smart size recommendation
 - Photo upload with AI damage and fraud-risk analysis
 - Pickup/drop-off slot booking and a QR gate pass
 - Store-credit wallet and a support chat widget
 
-**Staff (Ops view)**
+**Staff (Ops view, staff and admin accounts)**
 - Live ticket feed with search, AI analysis, risk badge and evidence photo
 - One-click **Approve** or **Flag for manual review**
 
-**Admin**
+**Admin (admin accounts only)**
 - KPI cards and a monthly returns-vs-exchanges chart (also available standalone at `/admin`)
 - Fraud and trust alert list
 
@@ -37,32 +37,41 @@ SwiftOS is an exchange-first returns platform for D2C brands. Customers return o
 
 ## Quick start
 
-Requirements: **Node.js 20.9+** and npm.
+Requirements: **Node.js 20.9+**, npm, and **Docker** (for PostgreSQL). Without Docker, any PostgreSQL 14+ server works; set `DATABASE_URL` to it.
 
 ```bash
 npm install
-cp .env.example .env     # optional – only needed for Gemini
+cp .env.example .env     # the defaults match the Docker database below
+docker compose up -d db  # PostgreSQL on localhost:5432
 npm run dev
 ```
 
-Open <http://localhost:3000>.
+Open <http://localhost:3000>. Tables are created and demo data is added automatically on first start.
 
 ## Demo walkthrough
 
-1. Sign in with `user@example.com` (or `tier1@example.com`, `tier2@example.com`, `tier3@example.com`) and OTP **`1234`**.
-2. Pick the **delivered** order `ORD-12345` → choose an item → choose *Exchange* or *Return* → pick a reason.
-3. Upload any image, review the analysis, book a slot and receive the QR pass.
-4. Click the round palette button (bottom right) and switch **User Role** to *Logistics / Ops* to approve or flag your new ticket, or to *Admin ROI Dashboard* for analytics.
+**Customer**
+1. Enter `user@example.com` and choose *Send my code*. In development there is no email service, so the code is shown on screen (and logged in the terminal).
+2. Open the delivered order `ORD-12345`, choose an item, then *Exchange* or *Return*, and pick a reason.
+3. Upload any image, review the result, book a pickup slot and receive the QR pass.
+
+**Staff and admin**
+1. Choose the *Staff* tab and sign in with `staff@swiftos.dev` or `admin@swiftos.dev`. In development the password is `swiftos-demo-pass`.
+2. Staff see **Requests** (review, approve or flag). Admins also see **Dashboard** (<http://localhost:3000/admin> also works).
+
+The round palette button (bottom right) previews other brand colours.
 
 ## Repository layout
 
 ```text
 .
 ├── apps/web/            Next.js 16 app (UI + REST API route handlers)
+│   ├── drizzle/         SQL migrations
 │   └── src/
 │       ├── app/         Pages and /api/* routes
 │       ├── components/  portal/, views/, ui/
-│       ├── lib/server/  In-memory store, AI analysis, HTTP helpers
+│       ├── db/          Drizzle schema, connection, migrations runner, seed
+│       ├── lib/server/  Auth, sessions, OTP, AI analysis, HTTP helpers
 │       └── services/    Typed browser API client
 ├── packages/shared/     @swiftos/shared – types and demo data
 ├── postman/             Postman collection and environment
@@ -75,30 +84,44 @@ This is an npm-workspaces monorepo: install and run everything from the repo roo
 
 ## Configuration
 
-Copy `.env.example` to `.env`.
+Copy `.env.example` to `.env` in the repo root.
 
-| Variable | Required | Default | Purpose |
-| :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | No | – | Enables Gemini Vision analysis in `POST /api/verify` |
-| `GEMINI_MODEL` | No | `gemini-1.5-flash` | Gemini model name |
+| Variable | Required | Purpose |
+| :--- | :--- | :--- |
+| `DATABASE_URL` | Yes | PostgreSQL connection string |
+| `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` | Production | Passwords for `admin@swiftos.dev` and `staff@swiftos.dev`, applied on first run only. In development they default to `swiftos-demo-pass`. In production, leaving them empty creates no staff accounts |
+| `RESEND_API_KEY`, `MAIL_FROM` | Production | Sends customer sign-in codes by email through [Resend](https://resend.com). Without a key, development shows the code on screen and production refuses to sign in |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | No | Enables Gemini Vision in `POST /api/verify`; otherwise a keyword-based heuristic is used |
 
-Without a key, a keyword-based heuristic produces the analysis, so the whole flow still works offline.
+## Database and security
+
+- **Schema:** SQL files in `apps/web/drizzle/` are applied in order at startup and tracked in a `_migrations` table. To change the schema, add a new numbered file; never edit an applied one.
+- **Tables:** `users`, `sessions`, `otp_codes`, `orders`, `tickets`, `slots`.
+- **Customers:** sign in with a 6-digit code (10-minute expiry, 5 attempts, 3 codes per 10 minutes). Codes are stored hashed.
+- **Staff and admins:** sign in with a password hashed with scrypt. A code alone never grants staff access. Failed logins are throttled per email.
+- **Sessions:** a random token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its hash is stored. Sessions last 7 days or until sign-out.
+- **Access control:** customers can only see their own orders and tickets. Ticket review needs staff or admin, and stats need admin. Cross-origin writes are rejected.
+- **Slot booking** is atomic, so two people can't take the same slot.
 
 ## API reference
 
-All routes live under `/api` and return JSON. Errors have the shape `{ "error": "message" }`.
+All routes live under `/api` and return JSON. Errors have the shape `{ "error": "message" }`. Protected routes return `401` when signed out and `403` for the wrong role.
 
-| Method | Path | Body / query | Notes |
+| Method | Path | Access | Notes |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/health` | – | Liveness check |
-| POST | `/api/auth/verify` | `{ email, otp }` | OTP is `1234`; `401` otherwise |
-| GET | `/api/orders` | `?id=ORD-12345` (optional) | Order history, or one order (`404` if unknown) |
-| POST | `/api/verify` | `{ order_id, image_base64, description?, product_id? }` | Creates a ticket; returns `201` with `id`, `ai_analysis`, `qr_data` (base64 PNG). Max ~6 MB image |
-| GET | `/api/schedule/slots` | – | Upcoming slots |
-| POST | `/api/schedule/book` | `{ ticket_id, slot }` | `409` if the slot is taken |
-| GET | `/api/tickets` | `?status=pending` (optional) | Newest first |
-| GET / PATCH | `/api/tickets/:id` | PATCH `{ status }` | `pending`, `approved`, `rejected`, `flagged` |
-| GET | `/api/stats` | – | Dashboard figures |
+| GET | `/api/health` | Public | Checks the database too |
+| POST | `/api/auth/otp` | Public | `{ email }`. Returns `dev_code` only in development without an email service |
+| POST | `/api/auth/verify` | Public | `{ email, otp }`. Signs a customer in |
+| POST | `/api/auth/login` | Public | `{ email, password }`. Staff and admin sign-in |
+| POST | `/api/auth/logout` | Signed in | Ends the session |
+| GET | `/api/auth/me` | Public | `{ user }` or `{ user: null }` |
+| GET | `/api/orders` | Signed in | Customers get their own; `?id=` for one order |
+| POST | `/api/verify` | Customer | `{ order_id, image_base64, description?, product_id? }`. Creates a ticket (`201`) with `ai_analysis` and `qr_data`. Order must be yours and eligible; max ~6 MB image |
+| GET | `/api/schedule/slots` | Signed in | Upcoming slots |
+| POST | `/api/schedule/book` | Signed in | `{ ticket_id, slot }`. `409` if taken |
+| GET | `/api/tickets` | Staff, admin | `?status=pending` optional |
+| GET / PATCH | `/api/tickets/:id` | Staff, admin | PATCH `{ status }`: `pending`, `approved`, `rejected`, `flagged` |
+| GET | `/api/stats` | Admin | Dashboard figures plus live ticket counts |
 
 A ready-made Postman collection is in [`postman/`](postman/README.md).
 
@@ -113,21 +136,22 @@ Run from the repo root.
 | `npm run lint` | ESLint across workspaces |
 | `npm run typecheck` | TypeScript across workspaces |
 | `npm test` | Typecheck + lint |
-| `npm run docker:up` / `docker:down` | Run or stop the Docker stack |
+| `npm run docker:up` / `docker:down` | Run or stop the full Docker stack (app and database) |
 
 ## Docker
 
 ```bash
-npm run docker:up        # builds and serves on http://localhost:3000
+npm run docker:up        # builds the app, starts PostgreSQL, serves on http://localhost:3000
 ```
 
-The image is a multi-stage build using Next.js standalone output, runs as a non-root user, and has a `/api/health` healthcheck. Pass `GEMINI_API_KEY` through your shell or `.env`.
+The image is a multi-stage build using Next.js standalone output, runs as a non-root user, and has a `/api/health` healthcheck. Data is kept in the `pgdata` volume. For anything beyond local use, set `POSTGRES_PASSWORD`, `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` and `RESEND_API_KEY` in `.env`.
 
 ## Limitations
 
-- **No database.** Tickets and slot bookings live in server memory and reset on restart; they are not shared across multiple instances.
-- **Demo authentication.** The OTP is hard-coded and there are no sessions or role enforcement. Anyone can open the Ops/Admin views. Do not deploy publicly without real auth.
-- **Mock commerce data.** Orders, wallet balances and dashboard figures are static demo data.
+- **Email delivery** needs a Resend key. Without one, customer sign-in works only in development.
+- **Photos** are stored in the database as base64, which is fine for a prototype; use object storage (S3, R2) at scale.
+- **Staff login throttling** is per server process, not shared across several instances.
+- **Mock commerce data.** Orders are demo data seeded for the demo emails. A new email signs in with no orders. Wallet balances and dashboard trend figures are static.
 - **Placeholder links.** Footer policy links and some navigation items are non-functional.
 
 ## Contributing

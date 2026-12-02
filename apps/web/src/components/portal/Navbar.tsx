@@ -1,50 +1,65 @@
-import { Bell, User, Globe } from "lucide-react";
+import { User, LogOut } from "lucide-react";
+import type { SessionUser } from "@/services/api";
 import { useBrand } from "@/components/BrandProvider";
 
-export function Navbar({ role, userName }: { role: string; userName?: string }) {
+export type AppView = "customer" | "ops" | "admin";
+
+interface NavbarProps {
+    user: SessionUser | null;
+    view: AppView;
+    onViewChange: (view: AppView) => void;
+    onSignOut: () => void;
+}
+
+export function Navbar({ user, view, onViewChange, onSignOut }: NavbarProps) {
     const { config } = useBrand();
+    const isStaff = user?.role === "staff" || user?.role === "admin";
+
+    const views: { id: AppView; label: string; show: boolean }[] = [
+        { id: "ops", label: "Requests", show: isStaff },
+        { id: "admin", label: "Dashboard", show: user?.role === "admin" },
+    ];
 
     return (
-        <nav className="w-full h-20 px-4 md:px-12 flex items-center justify-between border-b border-border bg-card/80 backdrop-blur-xl sticky top-0 z-50">
+        <nav className="sticky top-0 z-50 flex h-16 w-full items-center justify-between border-b border-border bg-card/80 px-4 backdrop-blur-xl md:h-20 md:px-12">
             <div className="flex items-center gap-8">
                 <span className="font-display text-2xl font-medium tracking-tight text-primary">
                     {config.name.split(' ')[0]}<span className="text-accent">OS</span>
                 </span>
 
-                {role === 'customer' && (
-                    <div className="hidden md:flex items-center gap-6 text-sm font-medium text-secondary">
-                        <button className="hover:text-primary transition-colors">Track order</button>
-                        <button className="hover:text-primary transition-colors">Exchanges</button>
-                        <button className="hover:text-primary transition-colors">Support</button>
+                {isStaff && (
+                    <div className="flex items-center gap-1 text-sm font-medium">
+                        {views.filter((v) => v.show).map((v) => (
+                            <button
+                                key={v.id}
+                                onClick={() => onViewChange(v.id)}
+                                aria-current={view === v.id ? "page" : undefined}
+                                className={`rounded-lg px-3 py-1.5 transition ${view === v.id ? "bg-primary text-white" : "text-secondary hover:text-primary"}`}
+                            >
+                                {v.label}
+                            </button>
+                        ))}
                     </div>
                 )}
             </div>
 
-            <div className="flex items-center gap-4">
-                <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-neutral-100 rounded-full text-xs font-semibold text-secondary border border-transparent hover:border-border transition-all cursor-pointer">
-                    <Globe className="w-3 h-3" />
-                    <span>EN / USD</span>
-                </div>
-
-                <div className="h-8 w-[1px] bg-border mx-2" />
-
+            {user && (
                 <div className="flex items-center gap-3">
-                    <button aria-label="Notifications" className="p-2 hover:bg-neutral-100 rounded-full transition-colors relative">
-                        <Bell className="w-5 h-5 text-secondary" />
-                        <span className="absolute top-2 right-2 w-2 h-2 bg-primary rounded-full border-2 border-white" />
-                    </button>
-
-                    <div className="flex items-center gap-2 pl-2 border-l border-border ml-2 group cursor-pointer">
-                        <div className="h-9 w-9 bg-neutral-100 rounded-full flex items-center justify-center text-secondary group-hover:bg-primary group-hover:text-white transition-all">
-                            <User className="w-5 h-5" />
-                        </div>
-                        <div className="hidden sm:block">
-                            <p className="text-xs font-semibold text-secondary leading-none">Account</p>
-                            <p className="text-sm font-bold leading-tight">{userName ?? "Guest"}</p>
-                        </div>
+                    <div className="hidden text-right sm:block">
+                        <p className="text-sm font-medium leading-tight">{user.name}</p>
+                        <p className="text-xs capitalize text-secondary">{user.role}</p>
                     </div>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-neutral-100 text-secondary" aria-hidden>
+                        <User className="h-5 w-5" />
+                    </span>
+                    <button
+                        onClick={onSignOut}
+                        className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-1.5 text-sm font-medium transition hover:border-accent hover:text-accent"
+                    >
+                        <LogOut className="h-4 w-4" /> <span className="hidden sm:inline">Sign out</span>
+                    </button>
                 </div>
-            </div>
+            )}
         </nav>
     );
 }

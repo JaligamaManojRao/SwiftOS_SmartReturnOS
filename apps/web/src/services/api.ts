@@ -9,7 +9,18 @@ export class ApiError extends Error {
     }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export const UNAUTHORIZED_EVENT = "swiftos:unauthorized";
+
+export interface SessionUser {
+    id: number;
+    email: string;
+    name: string;
+    role: "customer" | "staff" | "admin";
+    tier: number;
+    score: number;
+}
+
+async function request<T>(path: string, init?: RequestInit, opts: { silent401?: boolean } = {}): Promise<T> {
     let res: Response;
     try {
         res = await fetch(`/api${path}`, {
@@ -20,6 +31,9 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
         throw new ApiError("Network error. Please check your connection and try again.", 0);
     }
     const data = await res.json().catch(() => null);
+    if (res.status === 401 && !opts.silent401 && typeof window !== "undefined") {
+        window.dispatchEvent(new Event(UNAUTHORIZED_EVENT));
+    }
     if (!res.ok) throw new ApiError(data?.error ?? `Request failed (${res.status})`, res.status);
     return data as T;
 }
@@ -59,12 +73,29 @@ export interface VerifyResponse {
     qr_data: string;
 }
 
+export interface AdminStats {
+    totalReturns: number;
+    refundsAvoided: number;
+    exchangesCount: number;
+    fraudCases: number;
+    revenueSaved: number;
+    monthlyData: { month: string; returns: number; exchanges: number }[];
+    liveTickets: number;
+    pendingTickets: number;
+    flaggedTickets: number;
+}
+
+const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
+
 export const api = {
-    login: (email: string, otp: string) =>
-        request<{ success: boolean; user: { email: string; name: string; tier: number; score: number; role: string } }>(
-            "/auth/verify",
-            { method: "POST", body: JSON.stringify({ email, otp }) },
-        ),
+    me: () => request<{ user: SessionUser | null }>("/auth/me", undefined, { silent401: true }),
+    requestOtp: (email: string) => request<{ sent: boolean; dev_code?: string }>("/auth/otp", post({ email }), { silent401: true }),
+    verifyOtp: (email: string, otp: string) =>
+        request<{ success: boolean; user: SessionUser }>("/auth/verify", post({ email, otp }), { silent401: true }),
+    staffLogin: (email: string, password: string) =>
+        request<{ success: boolean; user: SessionUser }>("/auth/login", post({ email, password }), { silent401: true }),
+    logout: () => request<{ success: boolean }>("/auth/logout", post({}), { silent401: true }),
+    getStats: () => request<AdminStats>("/stats"),
     getOrderHistory: () => request<OrderHistoryItem[]>("/orders"),
     verifyReturn: (payload: { order_id: string; description: string; image_base64: string; product_id?: string }) =>
         request<VerifyResponse>("/verify", { method: "POST", body: JSON.stringify(payload) }),

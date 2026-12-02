@@ -5,7 +5,7 @@ import { OrderHistoryItem } from "@/services/api";
 import { Package, CheckCircle2, AlertCircle, Clock, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHistoryItem[], error?: string, onSelectOrder: (order: OrderHistoryItem) => void }) {
+export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHistoryItem[] | null, error?: string, onSelectOrder: (order: OrderHistoryItem) => void }) {
     const canReturn = (o: OrderHistoryItem) => o.status === 'delivered' && o.returnWindowDays > 0 && o.eligibility !== 'final-sale';
     return (
         <div className="space-y-6">
@@ -17,10 +17,16 @@ export function OrderHistory({ orders, error, onSelectOrder }: { orders: OrderHi
             </div>
 
             {error && <p role="alert" className="text-sm font-bold text-red-600">{error}</p>}
-            {!error && orders.length === 0 && <p className="text-sm text-secondary">Loading your orders…</p>}
+            {!error && orders === null && <p role="status" className="text-sm text-secondary">Loading your orders…</p>}
+            {!error && orders?.length === 0 && (
+                <div className="rounded-2xl border border-dashed border-border bg-card px-6 py-14 text-center">
+                    <p className="font-display text-2xl">No orders yet</p>
+                    <p className="mt-2 text-sm text-secondary">Orders placed with this email will appear here, ready to return or exchange.</p>
+                </div>
+            )}
 
             <div className="space-y-4">
-                {orders.map((order) => (
+                {(orders ?? []).map((order) => (
                     <Card
                         key={order.id}
                         className={cn(

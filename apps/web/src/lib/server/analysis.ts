@@ -1,4 +1,4 @@
-import type { AiAnalysis } from "./store";
+import type { AiAnalysis } from "@/db/schema";
 
 const DAMAGE_KEYWORDS: Array<[RegExp, string, boolean]> = [
     [/tear|torn|rip|hole/i, "Tear/Rip", false],

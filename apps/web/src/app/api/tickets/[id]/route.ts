@@ -1,24 +1,29 @@
-import { fail, json, readJson } from "@/lib/server/http";
-import { getStore, type TicketStatus } from "@/lib/server/store";
+import { eq } from "drizzle-orm";
+import { fail, json, readJson, route } from "@/lib/server/http";
+import { getDb } from "@/db";
+import { tickets, type TicketStatus } from "@/db/schema";
+import { requireUser } from "@/lib/server/auth";
+import { toTicket } from "@/lib/server/mappers";
 
 export const dynamic = "force-dynamic";
 
 const STATUSES: TicketStatus[] = ["pending", "approved", "rejected", "flagged"];
+type Ctx = { params: Promise<{ id: string }> };
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = route<Ctx>(async (_req, ctx) => {
+    await requireUser("staff", "admin");
     const { id } = await ctx.params;
-    const ticket = getStore().tickets.find((t) => t.id === id);
-    return ticket ? json(ticket) : fail("Ticket not found", 404);
-}
+    const [row] = await (await getDb()).select().from(tickets).where(eq(tickets.id, id)).limit(1);
+    return row ? json(toTicket(row)) : fail("Ticket not found", 404);
+});
 
-export async function PATCH(req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const PATCH = route<Ctx>(async (req, ctx) => {
+    await requireUser("staff", "admin");
     const { id } = await ctx.params;
     const body = await readJson<{ status?: string }>(req);
     if (!body?.status || !STATUSES.includes(body.status as TicketStatus)) {
         return fail(`status must be one of: ${STATUSES.join(", ")}`);
     }
-    const ticket = getStore().tickets.find((t) => t.id === id);
-    if (!ticket) return fail("Ticket not found", 404);
-    ticket.status = body.status as TicketStatus;
-    return json(ticket);
-}
+    const [row] = await (await getDb()).update(tickets).set({ status: body.status as TicketStatus }).where(eq(tickets.id, id)).returning();
+    return row ? json(toTicket(row)) : fail("Ticket not found", 404);
+});

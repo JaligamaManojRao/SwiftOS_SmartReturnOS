@@ -1,21 +1,32 @@
-import { fail, json, readJson } from "@/lib/server/http";
-import { MOCK_USERS } from "@/data/mockData";
+import { eq } from "drizzle-orm";
+import { fail, json, readJson, route } from "@/lib/server/http";
+import { getDb } from "@/db";
+import { users } from "@/db/schema";
+import { consumeOtp } from "@/lib/server/otp";
+import { createSession } from "@/lib/server/auth";
 
 export const dynamic = "force-dynamic";
 
-// Demo auth: the one-time password is always 1234. Replace with a real provider before production.
-export async function POST(req: Request) {
+export const POST = route(async (req) => {
     const body = await readJson<{ email?: string; otp?: string }>(req);
     const email = String(body?.email ?? "").trim().toLowerCase();
-    if (!email) return fail("email is required");
-    if (body?.otp !== "1234") return fail("Incorrect verification code", 401);
+    const otp = String(body?.otp ?? "").trim();
+    if (!email || !/^\d{6}$/.test(otp)) return fail("Enter the 6-digit code we sent you");
 
-    const user = MOCK_USERS.find((u) => u.email === email) ?? {
-        email,
-        tier: 1,
-        score: 82,
-        name: email.split("@")[0] || "Guest",
-        role: "customer",
-    };
-    return json({ success: true, user });
-}
+    const db = await getDb();
+    await consumeOtp(db, email, otp);
+
+    let [user] = await db.select().from(users).where(eq(users.email, email)).limit(1);
+    if (!user) {
+        [user] = await db
+            .insert(users)
+            .values({ email, name: email.split("@")[0] || "Guest", role: "customer" })
+            .onConflictDoUpdate({ target: users.email, set: { email } })
+            .returning();
+    }
+    // Staff and admins sign in with a password; a code alone must never grant elevated access.
+    if (user.role !== "customer") return fail("Staff accounts sign in with a password", 403);
+
+    await createSession(user.id);
+    return json({ success: true, user: { id: user.id, email: user.email, name: user.name, role: user.role, tier: user.tier, score: user.score } });
+});
