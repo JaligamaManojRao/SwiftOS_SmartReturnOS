@@ -139,6 +139,10 @@ export default function Home() {
           </section>
           <section className="flex items-center justify-center px-4 py-16 md:px-12">
             <div className="w-full max-w-md">
+              <div className="mb-8 text-center lg:hidden">
+                <p className="font-display text-4xl leading-tight">Returns, handled with care.</p>
+                <p className="mt-3 text-secondary">Exchange, keep store credit or send it back. We collect from your door.</p>
+              </div>
               <OrderLookup onFound={handleLogin} />
             </div>
           </section>
@@ -147,7 +151,7 @@ export default function Home() {
     }
 
     return (
-      <main className="flex-1 flex flex-col items-center py-12 px-4 md:px-8">
+      <main className="flex-1 flex flex-col items-center px-4 pb-32 pt-8 md:px-8 md:pb-12 md:pt-12">
         <div className="w-full max-w-2xl">
           {step !== 'SUCCESS' && (
             <button
@@ -189,10 +193,10 @@ export default function Home() {
       <DemoControls role={role} setRole={setRole} />
       <SupportChat />
 
-      <footer className="py-12 px-8 border-t border-border mt-auto">
-        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-6">
+      <footer className="py-10 px-6 pb-28 md:py-12 md:px-8 md:pb-12 border-t border-border mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4 md:gap-6 text-center">
           <p className="text-xs font-bold text-secondary">&copy; {new Date().getFullYear()} SwiftOS Enterprise. All Rights Reserved.</p>
-          <div className="flex gap-8 text-xs font-semibold text-secondary tracking-tighter">
+          <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs font-medium text-secondary">
             <a href="#privacy" className="hover:text-primary">Privacy Policy</a>
             <a href="#terms" className="hover:text-primary">Terms of Service</a>
             <a href="#gdpr" className="hover:text-primary">GDPR Compliance</a>

@@ -49,7 +49,7 @@ export function Tabs({ tabs, activeTab, onChange, className }: { tabs: { id: str
                     key={tab.id}
                     onClick={() => onChange(tab.id)}
                     className={cn(
-                        "px-6 py-3 text-sm font-medium transition-all relative whitespace-nowrap flex items-center gap-2 tracking-wide",
+                        "flex-1 justify-center px-3 py-3 text-sm font-medium transition-all relative whitespace-nowrap flex items-center gap-2 tracking-wide sm:flex-none sm:px-6",
                         activeTab === tab.id ? "text-primary" : "text-secondary hover:text-foreground"
                     )}
                 >

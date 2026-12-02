@@ -34,7 +34,7 @@ export function SupportChat() {
                     <span className="absolute -top-1 -right-1 w-4 h-4 bg-red-500 rounded-full border-2 border-white" />
                 </button>
             ) : (
-                <Card className="w-80 h-96 flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20 animate-slide-up">
+                <Card className="fixed inset-x-4 bottom-24 h-[26rem] max-h-[70vh] sm:static sm:inset-auto sm:w-80 sm:h-96 flex flex-col p-0 overflow-hidden shadow-2xl border-primary/20 animate-slide-up">
                     <div className="bg-primary p-4 text-white flex justify-between items-center">
                         <div className="flex items-center gap-2">
                             <Bot className="w-5 h-5" />

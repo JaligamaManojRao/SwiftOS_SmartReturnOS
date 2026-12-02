@@ -46,7 +46,7 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
                 <div className="bg-primary/5 p-3 rounded-2xl inline-flex items-center justify-center mb-4">
                     <ShieldCheck className="w-8 h-8 text-primary" />
                 </div>
-                <h1 className="text-3xl font-semibold tracking-tight">Welcome back</h1>
+                <h2 className="text-3xl font-semibold tracking-tight">Welcome back</h2>
                 <p className="text-secondary text-sm">Sign in with your email to see your orders and start a return.</p>
             </div>
 
@@ -95,7 +95,7 @@ export function OrderLookup({ onFound }: { onFound: (user: { email: string; name
                 </form>
             )}
 
-            <div className="mt-8 pt-6 border-t border-border flex justify-between items-center">
+            <div className="mt-8 pt-6 border-t border-border flex flex-wrap justify-between items-center gap-3">
                 <div className="flex items-center gap-2">
                     <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
                     <span className="text-xs font-semibold text-secondary">Secure connection</span>

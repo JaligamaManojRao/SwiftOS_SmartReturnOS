@@ -91,28 +91,28 @@ export const StaffScanner = () => {
                             </button>
                         </header>
 
-                        <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+                        <div className="grid grid-cols-3 gap-3 md:gap-4">
                             {[
                                 { label: 'Waiting for review', value: counts.pending },
                                 { label: 'Flagged', value: counts.flagged },
                                 { label: 'Approved', value: counts.approved },
                             ].map((s) => (
-                                <Card key={s.label} className="p-5">
+                                <Card key={s.label} className="p-4 md:p-5">
                                     <p className="text-sm text-secondary">{s.label}</p>
-                                    <p className="mt-1 font-display text-4xl">{s.value}</p>
+                                    <p className="mt-1 font-display text-3xl md:text-4xl">{s.value}</p>
                                 </Card>
                             ))}
                         </div>
 
                         <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-                            <div role="tablist" aria-label="Filter by status" className="flex gap-1 rounded-xl bg-neutral-100 p-1">
+                            <div role="tablist" aria-label="Filter by status" className="flex gap-1 overflow-x-auto rounded-xl bg-neutral-100 p-1 no-scrollbar">
                                 {FILTERS.map((f) => (
                                     <button
                                         key={f.id}
                                         role="tab"
                                         aria-selected={filter === f.id}
                                         onClick={() => setFilter(f.id)}
-                                        className={`rounded-lg px-4 py-2 text-sm font-medium transition ${filter === f.id ? 'bg-card shadow-sm' : 'text-secondary hover:text-foreground'}`}
+                                        className={`shrink-0 rounded-lg px-3 py-2 text-sm font-medium transition sm:px-4 ${filter === f.id ? 'bg-card shadow-sm' : 'text-secondary hover:text-foreground'}`}
                                     >
                                         {f.label} <span className="ml-1 text-neutral-400">{counts[f.id]}</span>
                                     </button>
@@ -134,7 +134,33 @@ export const StaffScanner = () => {
                         {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm text-[#8e2c2c]">{error}</p>}
 
                         <Card className="overflow-hidden p-0">
-                            <div className="overflow-x-auto">
+                            <ul className="divide-y divide-border md:hidden">
+                                {isLoading ? (
+                                    [...Array(3)].map((_, i) => <li key={i} className="animate-pulse p-5"><div className="h-4 w-2/3 rounded bg-neutral-100" /></li>)
+                                ) : visible.length > 0 ? (
+                                    visible.map((t) => (
+                                        <li key={t.id}>
+                                            <button onClick={() => setSelectedId(t.id)} className="flex w-full flex-col gap-2 p-5 text-left transition active:bg-neutral-50">
+                                                <span className="flex items-center justify-between gap-3">
+                                                    <span className="font-mono text-sm font-medium text-primary">{t.id}</span>
+                                                    <Badge variant={STATUS_VARIANT[t.status]} className="capitalize">{t.status}</Badge>
+                                                </span>
+                                                <span className="text-sm">{t.ai_analysis.damage_type} · {t.order_id}</span>
+                                                <span className="flex items-center justify-between text-xs text-secondary">
+                                                    <span>{formatDate(t.created_at)}</span>
+                                                    <Badge variant={riskVariant(t.ai_analysis.fraud_risk_score)}>{riskLevel(t.ai_analysis.fraud_risk_score)} risk</Badge>
+                                                </span>
+                                            </button>
+                                        </li>
+                                    ))
+                                ) : (
+                                    <li className="px-6 py-12 text-center">
+                                        <p className="font-display text-2xl">No requests found</p>
+                                        <p className="mt-1 text-sm text-secondary">Try a different search or filter.</p>
+                                    </li>
+                                )}
+                            </ul>
+                            <div className="hidden overflow-x-auto md:block">
                                 <table className="w-full min-w-[640px] text-left">
                                     <thead className="border-b border-border bg-neutral-50 text-sm text-secondary">
                                         <tr>
@@ -187,7 +213,7 @@ export const StaffScanner = () => {
                         </button>
 
                         <header className="flex flex-wrap items-center gap-4">
-                            <h1 className="text-4xl">{selected.id}</h1>
+                            <h1 className="text-3xl md:text-4xl">{selected.id}</h1>
                             <Badge variant={STATUS_VARIANT[selected.status]} className="capitalize">{selected.status}</Badge>
                             <span className="text-sm text-secondary">Received {formatDate(selected.created_at)}</span>
                         </header>
@@ -196,7 +222,7 @@ export const StaffScanner = () => {
 
                         <div className="grid gap-8 lg:grid-cols-[1.5fr_1fr]">
                             <div className="space-y-8">
-                                <div className="grid gap-4 sm:grid-cols-2">
+                                <div className="grid grid-cols-2 gap-3 sm:gap-4">
                                     <figure>
                                         <div className="aspect-[4/3] overflow-hidden rounded-2xl border border-border bg-neutral-100">
                                             <img

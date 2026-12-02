@@ -15,8 +15,8 @@ export function ItemSelection({ order, onSelect }: { order: OrderHistoryItem, on
 
             <Tabs
                 tabs={[
-                    { id: 'exchange', label: 'Exchange (Recommended)', icon: <RefreshCcw className="w-4 h-4" /> },
-                    { id: 'return', label: 'Return / Refund', icon: <Undo2 className="w-4 h-4" /> }
+                    { id: 'exchange', label: 'Exchange', icon: <RefreshCcw className="w-4 h-4" /> },
+                    { id: 'return', label: 'Return for refund', icon: <Undo2 className="w-4 h-4" /> }
                 ]}
                 activeTab={activeTab}
                 onChange={setActiveTab}

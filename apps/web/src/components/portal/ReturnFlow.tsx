@@ -119,7 +119,7 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
     const riskLabel = analysis
         ? analysis.fraud_risk_score < 0.3 ? 'Low' : analysis.fraud_risk_score < 0.7 ? 'Medium' : 'High'
         : '';
-    const panel = "rounded-2xl border border-border bg-card p-8 shadow-md md:p-12";
+    const panel = "rounded-2xl border border-border bg-card p-5 shadow-md sm:p-8 md:p-12";
     const primaryBtn = "flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-6 py-4 text-base font-medium text-white shadow-sm transition hover:bg-neutral-800 disabled:cursor-not-allowed disabled:bg-neutral-200 disabled:text-neutral-400 disabled:shadow-none active:scale-[0.99]";
 
     return (
@@ -133,7 +133,7 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
                             </span>
                             <span className={`text-xs ${i <= step ? 'text-neutral-800' : 'text-neutral-400'}`}>{label}</span>
                         </div>
-                        {i < steps.length - 1 && <span className={`mx-3 mb-6 h-px flex-1 ${i < step ? 'bg-primary' : 'bg-border'}`} />}
+                        {i < steps.length - 1 && <span className={`mx-1.5 mb-6 h-px flex-1 sm:mx-3 ${i < step ? 'bg-primary' : 'bg-border'}`} />}
                     </li>
                 ))}
             </ol>
@@ -145,7 +145,7 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
             <AnimatePresence mode="wait">
                 {step === 0 && (
                     <motion.section key="s0" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={panel}>
-                        <h2 className="text-3xl">Show us the item</h2>
+                        <h2 className="text-2xl sm:text-3xl">Show us the item</h2>
                         <p className="mt-2 max-w-md text-neutral-500">Add a clear, well-lit photo. It helps us approve your request faster.</p>
 
                         <input type="file" accept="image/*" onChange={handleImageUpload} className="sr-only" id="img-up" />
@@ -210,9 +210,9 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
                                     </div>
                                 </div>
 
-                                <div className="rounded-2xl bg-primary p-8 text-white md:p-10">
+                                <div className="rounded-2xl bg-primary p-6 text-white md:p-10">
                                     <p className="flex items-center gap-2 text-sm text-white/70"><Leaf size={16} className="text-accent" /> Our suggestion</p>
-                                    <h3 className="mt-3 font-display text-3xl">Exchange and get 10% extra credit</h3>
+                                    <h3 className="mt-3 font-display text-2xl sm:text-3xl">Exchange and get 10% extra credit</h3>
                                     <p className="mt-3 max-w-md text-white/70">Swap for the right size and we add a bonus to your store credit. Exchanges also avoid about 2.4 kg of CO₂.</p>
                                     <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                                         <button onClick={() => { setChoice('exchange'); handleNext(); }} className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-white px-6 py-4 font-medium text-primary transition hover:bg-neutral-100">
@@ -270,7 +270,7 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
                     <motion.section key="s4" initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} className={`${panel} relative overflow-hidden text-center`}>
                         <div className="hairline-gold absolute inset-x-0 top-0" />
                         <span className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-primary/10 text-primary"><ShieldCheck size={26} /></span>
-                        <h2 className="text-4xl">You're all set</h2>
+                        <h2 className="text-3xl sm:text-4xl">You're all set</h2>
                         <p className="mx-auto mt-2 max-w-sm text-neutral-500">Show this code to the courier at pickup. It stays valid for 48 hours.</p>
 
                         <div className="mx-auto mt-8 inline-block rounded-2xl border border-border bg-card p-4 shadow-sm">

@@ -30,8 +30,8 @@ export default function AdminDashboard() {
         <div className="min-h-screen bg-neutral-50 flex flex-col">
             <Navbar role="admin" />
 
-            <main className="flex-1 p-8 max-w-7xl mx-auto w-full space-y-8">
-                <div className="flex items-center justify-between">
+            <main className="flex-1 p-4 md:p-8 max-w-7xl mx-auto w-full space-y-8">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight">SwiftOS Dashboard</h1>
                         <p className="text-secondary mt-1">Real-time intelligence on your returns and exchanges.</p>
@@ -45,9 +45,9 @@ export default function AdminDashboard() {
                 </div>
 
                 {/* Stats Grid */}
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-6">
                     {stats.map((stat, i) => (
-                        <Card key={i} className="flex flex-col justify-between">
+                        <Card key={i} className="flex flex-col justify-between p-4 md:p-6">
                             <div className="flex justify-between items-start">
                                 <div className="p-2 bg-neutral-100 rounded-lg">
                                     <stat.icon className="w-5 h-5 text-neutral-600" />
