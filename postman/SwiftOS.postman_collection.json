@@ -1,0 +1,79 @@
+{
+  "info": {
+    "name": "SwiftOS API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Run in order: Verify Return -> Get Slots -> Book Slot -> Tickets. Variables are set automatically by test scripts."
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "ticketId", "value": "" },
+    { "key": "slot", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200 ok', () => pm.response.to.have.status(200));", "pm.test('status ok', () => pm.expect(pm.response.json().status).to.eql('ok'));"] } }]
+    },
+    {
+      "name": "Auth - Verify OTP",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/auth/verify",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"user@example.com\",\n  \"otp\": \"1234\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Orders - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/orders" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('array', () => pm.expect(pm.response.json()).to.be.an('array'));"] } }]
+    },
+    {
+      "name": "Verify Return (AI)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/verify",
+        "body": { "mode": "raw", "raw": "{\n  \"order_id\": \"ORD-12345\",\n  \"description\": \"Zipper is stuck\",\n  \"image_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\"\n}" },
+        "description": "1x1 PNG sample image."
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('201', () => pm.response.to.have.status(201));", "pm.collectionVariables.set('ticketId', pm.response.json().id);"] } }]
+    },
+    {
+      "name": "Schedule - Slots",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/schedule/slots" },
+      "event": [{ "listen": "test", "script": { "exec": ["const free = pm.response.json().find(s => !s.is_booked);", "pm.test('has free slot', () => pm.expect(free).to.exist);", "pm.collectionVariables.set('slot', free.time);"] } }]
+    },
+    {
+      "name": "Schedule - Book",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/schedule/book",
+        "body": { "mode": "raw", "raw": "{\n  \"ticket_id\": \"{{ticketId}}\",\n  \"slot\": \"{{slot}}\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Tickets - List",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/tickets" },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('200', () => pm.response.to.have.status(200));"] } }]
+    },
+    {
+      "name": "Tickets - Approve",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/tickets/{{ticketId}}",
+        "body": { "mode": "raw", "raw": "{\n  \"status\": \"approved\"\n}" }
+      },
+      "event": [{ "listen": "test", "script": { "exec": ["pm.test('approved', () => pm.expect(pm.response.json().status).to.eql('approved'));"] } }]
+    },
+    {
+      "name": "Stats",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/stats" }
+    }
+  ]
+}
