@@ -46,7 +46,8 @@ export async function seed(db: Db) {
 
     await db.insert(tickets).values(MOCK_TICKETS.map((t) => ({
         id: t.id,
-        orderId: t.orderId,
+        // Demo orders for the second demo customer are suffixed "-2" (see above), so the sample ticket sits on their own order.
+        orderId: `${t.orderId}-2`,
         customerEmail: "tier2@example.com",
         productId: "p1",
         status: t.status,

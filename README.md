@@ -23,15 +23,17 @@ SwiftOS is an exchange-first returns platform for D2C brands. Customers return o
 - Return *or* exchange per item, with a reason step and a smart size recommendation
 - Photo upload with AI damage and fraud-risk analysis
 - Pickup/drop-off slot booking and a QR gate pass
+- **My Returns** page to follow each request, with an email when staff decide; an item can't be requested twice
 - Store-credit wallet and a support chat widget
 
 **Staff (Ops view, staff and admin accounts)**
 - Live ticket feed with search, AI analysis, risk badge and evidence photo
-- One-click **Approve** or **Flag for manual review**
+- One-click **Approve** or **Flag for manual review**; the customer is emailed about decisions
 
 **Admin (admin accounts only)**
-- KPI cards and a monthly returns-vs-exchanges chart (also available standalone at `/admin`)
-- Fraud and trust alert list
+- Live KPI cards (requests, exchanges, awaiting review, value kept) with 30-day trends, all calculated from real tickets
+- Monthly requests-vs-exchanges chart (also available standalone at `/admin`)
+- A list of flagged and high-risk requests, with customer emails masked
 
 **Branding:** a demo switcher swaps theme colours between SwiftOS, Nike and Nykaa.
 
@@ -90,6 +92,7 @@ Copy `.env.example` to `.env` in the repo root.
 | :--- | :--- | :--- |
 | `DATABASE_URL` | Yes | PostgreSQL connection string |
 | `SEED_ADMIN_PASSWORD`, `SEED_STAFF_PASSWORD` | Production | Passwords for `admin@swiftos.dev` and `staff@swiftos.dev`, applied on first run only. In development they default to `swiftos-demo-pass`. In production, leaving them empty creates no staff accounts |
+| `APP_URL` | No | Public address of the site, added as a link in decision emails |
 | `RESEND_API_KEY`, `MAIL_FROM` | Production | Sends customer sign-in codes by email through [Resend](https://resend.com). Without a key, development shows the code on screen and production refuses to sign in |
 | `STORAGE_DRIVER`, `UPLOAD_DIR` | No | Where return photos are kept. `local` (default) writes to `UPLOAD_DIR` (default `.uploads/`); `s3` uses a bucket |
 | `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY`, `S3_REGION`, `S3_ENDPOINT`, `S3_FORCE_PATH_STYLE` | With `s3` | Any S3-compatible service (AWS S3, Cloudflare R2, MinIO). Set `S3_ENDPOINT` and `S3_FORCE_PATH_STYLE=true` for non-AWS services |
@@ -103,6 +106,8 @@ Copy `.env.example` to `.env` in the repo root.
 - **Staff and admins:** sign in with a password hashed with scrypt. A code alone never grants staff access. Failed logins are throttled per email (5 per 15 minutes).
 - **Sessions:** a random token in an `HttpOnly`, `SameSite=Lax` cookie (`Secure` in production); only its hash is stored. Sessions last 7 days or until sign-out.
 - **Access control:** customers can only see their own orders and tickets. Ticket review needs staff or admin, and stats need admin. Cross-origin writes are rejected.
+- **One live return per item:** a database rule stops two requests for the same item, even if they arrive at the same moment. A rejected return frees the item for a new request.
+- **Housekeeping:** expired sign-in codes, sessions and rate-limit counters are deleted at startup and every 6 hours.
 - **Rate limits:** counters live in the `rate_limits` table, so they survive restarts and work across several servers. Sign-in codes, staff logins and photo submissions (10 per customer per 10 minutes) are limited.
 - **Customer emails:** when staff approve or reject a return, the customer gets an email (needs `RESEND_API_KEY`; without it nothing is sent). A mail failure never undoes the decision.
 - **Photos:** checked by file signature (JPEG, PNG or WebP only, 5 MB max), stored outside the database, and served from `GET /api/tickets/:id/image` to the owning customer, staff and admins only.
@@ -120,13 +125,14 @@ All routes live under `/api` and return JSON. Errors have the shape `{ "error": 
 | POST | `/api/auth/login` | Public | `{ email, password }`. Staff and admin sign-in |
 | POST | `/api/auth/logout` | Signed in | Ends the session |
 | GET | `/api/auth/me` | Public | `{ user }` or `{ user: null }` |
-| GET | `/api/orders` | Signed in | Customers get their own; `?id=` for one order |
-| POST | `/api/verify` | Customer | `{ order_id, image_base64, description?, product_id? }`. Creates a ticket (`201`) with `ai_analysis` and `qr_data`. Order must be yours and eligible; max ~6 MB image |
+| GET | `/api/orders` | Signed in | Customers get their own; `?id=` for one order. Each order lists its live `returns` |
+| GET | `/api/returns` | Customer | The customer's own return requests with status, item name and pickup time |
+| POST | `/api/verify` | Customer | `{ order_id, image_base64, description?, product_id? }`. Creates a ticket (`201`) with `ai_analysis` and `qr_data`. Order must be yours and eligible; max ~6 MB image. `409` if that item already has a live return |
 | GET | `/api/schedule/slots` | Signed in | Upcoming slots |
-| POST | `/api/schedule/book` | Signed in | `{ ticket_id, slot }`. `409` if taken |
+| POST | `/api/schedule/book` | Signed in | `{ ticket_id, slot, resolution? }` (`exchange` or `refund`). `409` if taken |
 | GET | `/api/tickets` | Staff, admin | `?status=pending` optional |
 | GET / PATCH | `/api/tickets/:id` | Staff, admin | PATCH `{ status }`: `pending`, `approved`, `rejected`, `flagged` |
-| GET | `/api/stats` | Admin | Dashboard figures plus live ticket counts |
+| GET | `/api/stats` | Admin | Dashboard figures worked out from real tickets: totals, exchanges, value kept, 30-day trends, monthly counts and items needing attention |
 
 A ready-made Postman collection is in [`postman/`](postman/README.md).
 
@@ -151,7 +157,7 @@ Tests need a throwaway PostgreSQL database; **its contents are wiped**, so never
 ```bash
 createdb swiftos_test
 export DATABASE_URL_TEST=postgres://swiftos:swiftos@localhost:5432/swiftos_test
-npm test                                   # typecheck, lint, 77 unit and API tests
+npm test                                   # typecheck, lint, 87 unit and API tests
 npx playwright install chromium            # once
 npm run test:e2e                           # sign-in, return flow, photo, staff review, admin
 ```

@@ -4,6 +4,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import * as schema from "./schema";
 import { seed } from "./seed";
+import { cleanupExpired } from "@/lib/server/cleanup";
 
 export type Db = NodePgDatabase<typeof schema>;
 
@@ -51,6 +52,14 @@ function init(): DbState {
     const pool = new Pool({ connectionString: url, max: 10 });
     const db = drizzle(pool, { schema });
     const ready = migrate(pool).then(() => seed(db));
+    // Tidy up expired rows now and then; the timer never keeps the process alive.
+    ready
+        .then(() => {
+            const tidy = () => cleanupExpired(db).catch((e) => console.error("[cleanup]", e));
+            void tidy();
+            setInterval(tidy, 6 * 60 * 60_000).unref();
+        })
+        .catch(() => { });
     // Allow a retry on the next request if the first attempt failed (e.g. DB still booting).
     ready.catch(() => { if (g.__swiftosDb?.ready === ready) g.__swiftosDb = undefined; });
     return { pool, db, ready };

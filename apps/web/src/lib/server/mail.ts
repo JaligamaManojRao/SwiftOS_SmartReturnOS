@@ -16,14 +16,17 @@ export async function sendMail(to: string, subject: string, text: string): Promi
     }
 }
 
+/** A link to the customer's returns page, when the public address of the site is configured. */
+const portalLink = () => (process.env.APP_URL ? `\n\nSee your return: ${process.env.APP_URL.replace(/\/$/, "")}` : "");
+
 const DECISIONS: Record<string, { subject: (id: string) => string; body: (id: string) => string } | undefined> = {
     approved: {
         subject: (id) => `Your return ${id} is approved`,
-        body: (id) => `Good news: your return ${id} has been approved.\n\nIf you booked a pickup, keep your QR code ready for the courier. Open the SwiftOS portal any time to see your return.`,
+        body: (id) => `Good news: your return ${id} has been approved.\n\nIf you booked a pickup, keep your QR code ready for the courier. Open the SwiftOS portal any time to see your return.${portalLink()}`,
     },
     rejected: {
         subject: (id) => `Update on your return ${id}`,
-        body: (id) => `We reviewed your return ${id} and weren't able to approve it.\n\nIf you think this is a mistake, reply to this email or start a new request with clearer photos.`,
+        body: (id) => `We reviewed your return ${id} and weren't able to approve it.\n\nIf you think this is a mistake, reply to this email or start a new request with clearer photos.${portalLink()}`,
     },
 };
 

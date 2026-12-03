@@ -55,6 +55,7 @@ export interface TicketRecord {
     ai_analysis: AiAnalysis;
     image_url: string;
     product_image_url: string;
+    resolution: "" | "exchange" | "refund";
     green_choice: boolean;
     created_at: string;
     assigned_slot?: string;
@@ -75,14 +76,29 @@ export interface VerifyResponse {
 
 export interface AdminStats {
     totalReturns: number;
-    refundsAvoided: number;
     exchangesCount: number;
-    fraudCases: number;
-    revenueSaved: number;
-    monthlyData: { month: string; returns: number; exchanges: number }[];
-    liveTickets: number;
     pendingTickets: number;
+    approvedTickets: number;
+    rejectedTickets: number;
     flaggedTickets: number;
+    revenueKept: number;
+    /** Percent change over the previous 30 days, or null when there is nothing to compare. */
+    returnsTrend: number | null;
+    exchangesTrend: number | null;
+    monthlyData: { month: string; returns: number; exchanges: number }[];
+    alerts: { id: string; customer: string; status: string; risk: number | null; reason: string; created_at: string }[];
+}
+
+export interface ReturnSummary {
+    id: string;
+    order_id: string;
+    product_id: string;
+    product_name: string;
+    product_image_url: string;
+    status: Ticket["status"];
+    resolution: "" | "exchange" | "refund";
+    assigned_slot: string | null;
+    created_at: string;
 }
 
 const post = (body: unknown): RequestInit => ({ method: "POST", body: JSON.stringify(body) });
@@ -100,11 +116,12 @@ export const api = {
     verifyReturn: (payload: { order_id: string; description: string; image_base64: string; product_id?: string }) =>
         request<VerifyResponse>("/verify", { method: "POST", body: JSON.stringify(payload) }),
     getSlots: () => request<Slot[]>("/schedule/slots"),
-    bookSlot: (ticket_id: string, slot: string) =>
+    bookSlot: (ticket_id: string, slot: string, resolution?: "exchange" | "refund") =>
         request<{ ticket_id: string; assigned_slot: string }>("/schedule/book", {
             method: "POST",
-            body: JSON.stringify({ ticket_id, slot }),
+            body: JSON.stringify({ ticket_id, slot, resolution }),
         }),
+    getReturns: () => request<ReturnSummary[]>("/returns"),
     getTickets: () => request<TicketRecord[]>("/tickets"),
     updateTicket: (id: string, status: Ticket["status"]) =>
         request<TicketRecord>(`/tickets/${encodeURIComponent(id)}`, { method: "PATCH", body: JSON.stringify({ status }) }),

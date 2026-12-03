@@ -8,9 +8,11 @@ export const dynamic = "force-dynamic";
 
 export const POST = route(async (req) => {
     const user = await requireUser();
-    const body = await readJson<{ ticket_id?: string; slot?: string }>(req);
+    const body = await readJson<{ ticket_id?: string; slot?: string; resolution?: string }>(req);
     const slotTime = body?.slot ? new Date(body.slot) : null;
     if (!body?.ticket_id || !slotTime || Number.isNaN(slotTime.getTime())) return fail("ticket_id and a valid slot are required");
+
+    const resolution = body.resolution === "exchange" || body.resolution === "refund" ? body.resolution : undefined;
 
     const db = await getDb();
     const [ticket] = await db.select().from(tickets).where(eq(tickets.id, body.ticket_id)).limit(1);
@@ -27,7 +29,7 @@ export const POST = route(async (req) => {
         if (ticket.assignedSlot) {
             await tx.update(slots).set({ isBooked: false }).where(eq(slots.time, ticket.assignedSlot));
         }
-        await tx.update(tickets).set({ assignedSlot: claimed.time }).where(eq(tickets.id, ticket.id));
+        await tx.update(tickets).set({ assignedSlot: claimed.time, ...(resolution ? { resolution } : {}) }).where(eq(tickets.id, ticket.id));
         return claimed;
     });
     if (!result) return fail("That slot is no longer available. Please pick another.", 409);

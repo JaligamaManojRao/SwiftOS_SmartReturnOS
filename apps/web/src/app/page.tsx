@@ -7,6 +7,7 @@ import confetti from "canvas-confetti";
 import { Navbar, type AppView } from "@/components/portal/Navbar";
 import { OrderHistory } from "@/components/portal/OrderHistory";
 import { WalletView } from "@/components/portal/Wallet";
+import { MyReturns } from "@/components/portal/MyReturns";
 import { SuccessTimeline } from "@/components/portal/SuccessTimeline";
 import { SignIn } from "@/components/portal/SignIn";
 import { ItemSelection } from "@/components/portal/ItemSelection";
@@ -102,6 +103,7 @@ export default function Home() {
     setResolution(res === 'refund' ? 'Refund' : 'Exchange');
     setTrackingNumber("RET-" + crypto.randomUUID().slice(0, 8).toUpperCase());
     setStep('SUCCESS');
+    loadOrders();
     confetti({
       particleCount: 150,
       spread: 70,
@@ -116,6 +118,7 @@ export default function Home() {
     switch (step) {
       case 'HISTORY':
         if (activePortalTab === 'wallet') return <WalletView />;
+        if (activePortalTab === 'status') return <MyReturns onStartReturn={() => setActivePortalTab('returns')} />;
         return <OrderHistory orders={history} error={historyError} onSelectOrder={(o) => { setSelectedOrder(o); nextStep('SELECT_ITEM'); }} />;
       case 'SELECT_ITEM':
         if (!selectedOrder) return null;
@@ -197,7 +200,7 @@ export default function Home() {
 
           {step === 'HISTORY' && (
             <Tabs
-              tabs={[{ id: 'returns', label: 'Returns & Orders' }, { id: 'wallet', label: 'Store Credit' }]}
+              tabs={[{ id: 'returns', label: 'Orders' }, { id: 'status', label: 'My Returns' }, { id: 'wallet', label: 'Store Credit' }]}
               activeTab={activePortalTab}
               onChange={setActivePortalTab}
             />

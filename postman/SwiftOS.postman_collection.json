@@ -36,6 +36,10 @@
     {
       "key": "slot",
       "value": ""
+    },
+    {
+      "key": "productId",
+      "value": ""
     }
   ],
   "item": [
@@ -148,7 +152,12 @@
               "script": {
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));",
-                  "pm.test('array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                  "pm.test('array', () => pm.expect(pm.response.json()).to.be.an('array'));",
+                  "const order = pm.response.json().find(o => o.id === 'ORD-12345');",
+                  "const taken = (order.returns || []).map(r => r.productId);",
+                  "const free = order.items.find(i => !taken.includes(i.id));",
+                  "pm.test('an item of ORD-12345 is free to return', () => pm.expect(free).to.exist);",
+                  "pm.collectionVariables.set('productId', free.id);"
                 ]
               }
             }
@@ -167,7 +176,7 @@
             "url": "{{baseUrl}}/api/verify",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"order_id\": \"ORD-12345\",\n  \"description\": \"Zipper is stuck\",\n  \"image_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\"\n}"
+              "raw": "{\n  \"order_id\": \"ORD-12345\",\n  \"product_id\": \"{{productId}}\",\n  \"description\": \"Zipper is stuck\",\n  \"image_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\"\n}"
             },
             "description": "1x1 PNG sample image."
           },
@@ -178,6 +187,34 @@
                 "exec": [
                   "pm.test('status 201', () => pm.response.to.have.status(201));",
                   "pm.collectionVariables.set('ticketId', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Verify same item again (expect 409)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/verify",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"order_id\": \"ORD-12345\",\n  \"product_id\": \"{{productId}}\",\n  \"description\": \"Zipper is stuck\",\n  \"image_base64\": \"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\"\n}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 409', () => pm.response.to.have.status(409));",
+                  "pm.test('names the first request', () => pm.expect(pm.response.json().error).to.include(pm.collectionVariables.get('ticketId')));"
                 ]
               }
             }
@@ -217,7 +254,7 @@
             "url": "{{baseUrl}}/api/schedule/book",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"ticket_id\": \"{{ticketId}}\",\n  \"slot\": \"{{slot}}\"\n}"
+              "raw": "{\n  \"ticket_id\": \"{{ticketId}}\",\n  \"slot\": \"{{slot}}\",\n  \"resolution\": \"exchange\"\n}"
             }
           },
           "event": [
@@ -226,6 +263,28 @@
               "script": {
                 "exec": [
                   "pm.test('status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "My returns",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/returns"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const mine = pm.response.json().find(r => r.id === pm.collectionVariables.get('ticketId'));",
+                  "pm.test('the new return is listed', () => pm.expect(mine).to.exist);",
+                  "pm.test('it is waiting for review', () => pm.expect(mine.status).to.eql('pending'));",
+                  "pm.test('it remembers the exchange', () => pm.expect(mine.resolution).to.eql('exchange'));"
                 ]
               }
             }
@@ -349,6 +408,33 @@
           ]
         },
         {
+          "name": "Reject (frees the item for the next run)",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/tickets/{{ticketId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{ \"status\": \"rejected\" }"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('rejected', () => pm.expect(pm.response.json().status).to.eql('rejected'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
           "name": "Stats (expect 403 for staff)",
           "request": {
             "method": "GET",
@@ -432,7 +518,11 @@
               "listen": "test",
               "script": {
                 "exec": [
-                  "pm.test('status 200', () => pm.response.to.have.status(200));"
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const d = pm.response.json();",
+                  "pm.test('real totals', () => { pm.expect(d.totalReturns).to.be.a('number'); pm.expect(d.totalReturns).to.be.at.least(1); });",
+                  "pm.test('six months of data', () => pm.expect(d.monthlyData).to.have.lengthOf(6));",
+                  "pm.test('alerts hide full emails', () => pm.expect(JSON.stringify(d.alerts)).to.not.match(/[^*]@/));"
                 ]
               }
             }

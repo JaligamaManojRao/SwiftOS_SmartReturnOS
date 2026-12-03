@@ -1,5 +1,5 @@
 import QRCode from "qrcode";
-import { and, eq } from "drizzle-orm";
+import { and, eq, ne } from "drizzle-orm";
 import { fail, json, readJson, route } from "@/lib/server/http";
 import { getDb } from "@/db";
 import { orders, tickets } from "@/db/schema";
@@ -44,11 +44,18 @@ export const POST = route(async (req) => {
     const items = order.items as Product[];
     const product = items.find((p) => p.id === body.product_id) ?? items[0];
 
+    const [existing] = await db
+        .select({ id: tickets.id })
+        .from(tickets)
+        .where(and(eq(tickets.orderId, orderId), eq(tickets.productId, product?.id ?? "unknown"), ne(tickets.status, "rejected")))
+        .limit(1);
+    if (existing) return fail(`You've already requested a return for this item (${existing.id}).`, 409);
+
     const ai = await analyseReturn(description, bytes.toString("base64"), imageType);
     const id = "RO-" + crypto.randomUUID().slice(0, 8).toUpperCase();
     const imageKey = `tickets/${id}.${extensionFor(imageType)}`;
     await getStorage().put(imageKey, bytes, imageType);
-    const [ticket] = await db
+    const inserted = await db
         .insert(tickets)
         .values({
             id,
@@ -62,7 +69,15 @@ export const POST = route(async (req) => {
             imageType,
             productImageUrl: product?.image ?? "",
         })
-        .returning();
+        .returning()
+        .catch(async (e: unknown) => {
+            // Two requests for the same item can race past the check above; the unique index stops the second.
+            await getStorage().delete(imageKey).catch(() => { });
+            if ((e as { cause?: { code?: string } })?.cause?.code === "23505") return null;
+            throw e;
+        });
+    if (!inserted) return fail("You've already requested a return for this item.", 409);
+    const [ticket] = inserted;
 
     const qrDataUrl = await QRCode.toDataURL(JSON.stringify({ t: id, o: orderId }), { margin: 1, width: 400 });
     return json({ id, status: ticket.status, ai_analysis: toTicket(ticket).ai_analysis, qr_data: qrDataUrl.split(",")[1] }, 201);

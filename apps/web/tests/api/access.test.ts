@@ -41,12 +41,14 @@ describe.skipIf(!hasDb)("access control", () => {
         expect((await call(stats.GET)).status).toBe(403);
     });
 
-    it("lets admins read stats with live ticket counts", async () => {
+    it("lets admins read stats worked out from the real tickets", async () => {
         await signInStaff("admin@swiftos.dev");
         const res = await call(stats.GET);
         expect(res.status).toBe(200);
-        expect(res.data.liveTickets).toBe(1);
+        expect(res.data.totalReturns).toBe(1);
         expect(res.data.pendingTickets).toBe(1);
+        expect(res.data.monthlyData).toHaveLength(6);
+        expect(res.data).not.toHaveProperty("refundsAvoided");
     });
 
     describe("orders belong to their customer", () => {

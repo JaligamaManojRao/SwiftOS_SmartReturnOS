@@ -9,6 +9,23 @@ import * as ticket from "@/app/api/tickets/[id]/route";
 import * as image from "@/app/api/tickets/[id]/image/route";
 import { setStorage } from "@/lib/server/storage";
 
+/** Inserts plain tickets for the demo customer, for tests about slots rather than about submitting. */
+async function makeTickets(n: number): Promise<string[]> {
+    const { getDb } = await import("@/db");
+    const { tickets } = await import("@/db/schema");
+    const ids = Array.from({ length: n }, (_, i) => `RO-TEST${i}`);
+    await (await getDb()).insert(tickets).values(
+        ids.map((id, i) => ({
+            id,
+            orderId: `ORD-SLOT-${i}`,
+            customerEmail: "user@example.com",
+            productId: "p1",
+            aiAnalysis: { is_damaged: true, damage_type: "Tear/Rip", fraud_risk_score: 0.1, defect_confidence: 0.9, is_minor: false },
+        })),
+    );
+    return ids;
+}
+
 const submit = (extra: Record<string, unknown> = {}) =>
     call(verify.POST, { body: { order_id: "ORD-12345", description: "zipper stuck", image_base64: PNG_BASE64, ...extra } });
 
@@ -152,8 +169,7 @@ describe.skipIf(!hasDb)("return flow", () => {
 
         it("rejects a taken slot", async () => {
             await signInCustomer();
-            const a = (await submit()).data.id;
-            const b = (await submit()).data.id;
+            const [a, b] = await makeTickets(2);
             const slot = await freeSlot();
             expect((await call(book.POST, { body: { ticket_id: a, slot } })).status).toBe(200);
             expect((await call(book.POST, { body: { ticket_id: b, slot } })).status).toBe(409);
@@ -172,7 +188,7 @@ describe.skipIf(!hasDb)("return flow", () => {
 
         it("lets exactly one of many simultaneous requests win a slot", async () => {
             await signInCustomer();
-            const ids = await Promise.all([1, 2, 3, 4, 5, 6].map(async () => (await submit()).data.id as string));
+            const ids = await makeTickets(6);
             const slot = await freeSlot();
             const results = await Promise.all(ids.map((id) => call(book.POST, { body: { ticket_id: id, slot } })));
             expect(results.filter((r) => r.status === 200)).toHaveLength(1);

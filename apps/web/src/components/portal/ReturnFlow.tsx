@@ -96,7 +96,7 @@ export const ReturnFlow = ({ orderId, productId, reason, returnType, onComplete 
         setIsAnalyzing(true);
         setError("");
         try {
-            const data = await api.bookSlot(ticket.id, selectedSlot);
+            const data = await api.bookSlot(ticket.id, selectedSlot, choice);
             setTicket(prev => prev ? ({ ...prev, slot: new Date(data.assigned_slot).toLocaleString() }) : null);
             setStep(4);
         } catch (e) {

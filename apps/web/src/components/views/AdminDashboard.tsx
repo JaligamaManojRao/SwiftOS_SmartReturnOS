@@ -1,6 +1,6 @@
 "use client";
 
-import { ADMIN_STATS } from "@/data/mockData";
+import type { AdminStats } from "@/services/api";
 import { Card, Badge } from "@/components/ui/Layout";
 import {
     BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer
@@ -15,15 +15,14 @@ import {
     ArrowDownRight
 } from "lucide-react";
 
-export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
-    // Fallback to imported mock data if prop isn't passed (for safety)
-    const statsData = data || ADMIN_STATS;
+export default function AdminDashboard({ data }: { data: AdminStats }) {
+    const statsData = data;
 
     const stats = [
-        { label: "Total Return Requests", value: statsData.totalReturns, icon: Package, trend: "+12%", up: true, diff: 12 },
-        { label: "Refunds Avoided", value: statsData.refundsAvoided, icon: ShieldAlert, trend: "+24%", up: true, diff: 24 },
-        { label: "Exchanges Increased", value: statsData.exchangesCount, icon: RefreshCcw, trend: "+38%", up: true, diff: 38 },
-        { label: "Revenue Saved", value: `$${statsData.revenueSaved.toLocaleString()}`, icon: DollarSign, trend: "+15%", up: true, diff: 15 },
+        { label: "Total return requests", value: statsData.totalReturns, icon: Package, trend: statsData.returnsTrend },
+        { label: "Exchanges chosen", value: statsData.exchangesCount, icon: RefreshCcw, trend: statsData.exchangesTrend },
+        { label: "Awaiting review", value: statsData.pendingTickets + statsData.flaggedTickets, icon: ShieldAlert, trend: null },
+        { label: "Revenue kept by exchanges", value: `$${statsData.revenueKept.toLocaleString()}`, icon: DollarSign, trend: null },
     ];
 
     const chartData = statsData.monthlyData;
@@ -34,7 +33,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-3xl font-semibold tracking-tight">SwiftOS Dashboard</h1>
-                        <p className="text-secondary mt-1">Real-time intelligence on your returns and exchanges.</p>
+                        <p className="text-secondary mt-1">Live numbers from your return requests.</p>
                     </div>
                 </div>
 
@@ -46,12 +45,14 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                                 <div className="p-3 bg-neutral-100 rounded-xl">
                                     <stat.icon className="w-5 h-5 text-neutral-600" />
                                 </div>
-                                <div className={stat.up ? "text-green-600" : "text-red-600"}>
-                                    <div className="flex items-center text-xs font-bold gap-1 bg-green-50 px-2 py-1 rounded-full border border-green-100">
-                                        {stat.up ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
-                                        {stat.trend}
+                                {stat.trend !== null && (
+                                    <div className={stat.trend >= 0 ? "text-green-600" : "text-[#8e2c2c]"} title="Compared with the previous 30 days">
+                                        <div className="flex items-center text-xs font-bold gap-1 bg-neutral-50 px-2 py-1 rounded-full border border-border">
+                                            {stat.trend >= 0 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />}
+                                            {stat.trend >= 0 ? "+" : ""}{stat.trend}%
+                                        </div>
                                     </div>
-                                </div>
+                                )}
                             </div>
                             <div className="mt-4">
                                 <p className="text-sm font-medium text-neutral-500">{stat.label}</p>
@@ -67,7 +68,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                         <div className="flex items-center justify-between mb-6">
                             <h3 className="font-bold flex items-center gap-2">
                                 <TrendingUp className="w-4 h-4 text-primary" />
-                                Retention Performance
+                                Requests by month
                             </h3>
                             <div className="flex gap-2 text-xs font-bold">
                                 <div className="flex items-center gap-1"><div className="w-2 h-2 rounded-full bg-neutral-300"></div> Returns</div>
@@ -79,7 +80,7 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                                 <BarChart data={chartData} barGap={0}>
                                     <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f0f0f0" />
                                     <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} dy={10} />
-                                    <YAxis axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
+                                    <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
                                     <RechartsTooltip
                                         cursor={{ fill: '#f5f5f5' }}
                                         contentStyle={{ borderRadius: '12px', border: 'none', boxShadow: '0 4px 12px rgba(0,0,0,0.05)' }}
@@ -94,31 +95,29 @@ export default function AdminDashboard({ data }: { data: typeof ADMIN_STATS }) {
                     {/* Fraud/Trust list */}
                     <Card>
                         <div className="flex items-center justify-between mb-6">
-                            <h3 className="font-bold">Fraud & Trust Alerts</h3>
-                            <Badge variant="outline" className="text-xs">Live Stream</Badge>
+                            <h3 className="font-bold">Needs attention</h3>
+                            <Badge variant="outline" className="text-xs">{statsData.flaggedTickets} flagged</Badge>
                         </div>
-                        <div className="space-y-3">
-                            {[
-                                { name: "John Wick", status: "Flagged", reason: "Serial returner (90% rate)", color: "error", time: "2m ago" },
-                                { name: "Sarah Connor", status: "High Trust", reason: "Verified member since 2019", color: "success", time: "15m ago" },
-                                { name: "Bruce Wayne", status: "Medium Trust", reason: "First time returner", color: "warning", time: "1h ago" },
-                                { name: "Tony Stark", status: "High Trust", reason: "VIP Customer", color: "success", time: "2h ago" },
-                            ].map((alert, i) => (
-                                <div key={i} className="flex items-center justify-between p-3 border border-border rounded-xl hover:bg-neutral-50 transition-colors cursor-pointer group">
-                                    <div>
-                                        <div className="flex items-center gap-2">
-                                            <p className="font-bold text-sm">{alert.name}</p>
-                                            <span className="text-xs text-neutral-400 font-medium">{alert.time}</span>
+                        {statsData.alerts.length === 0 ? (
+                            <p className="rounded-xl border border-dashed border-border px-4 py-10 text-center text-sm text-secondary">
+                                Nothing needs attention. Flagged or high-risk requests will show up here.
+                            </p>
+                        ) : (
+                            <div className="space-y-3">
+                                {statsData.alerts.map((alert) => (
+                                    <div key={alert.id} className="flex items-center justify-between gap-3 p-3 border border-border rounded-xl">
+                                        <div className="min-w-0">
+                                            <div className="flex items-center gap-2">
+                                                <p className="font-mono text-xs font-bold">{alert.id}</p>
+                                                <span className="text-xs text-neutral-400 font-medium">{new Date(alert.created_at).toLocaleDateString()}</span>
+                                            </div>
+                                            <p className="mt-0.5 truncate text-xs text-secondary">{alert.customer} · {alert.reason}</p>
                                         </div>
-                                        <p className="text-xs text-secondary mt-0.5 group-hover:text-neutral-900 transition-colors">{alert.reason}</p>
+                                        <Badge variant={alert.status === "flagged" ? "error" : alert.status === "approved" ? "success" : "warning"} className="text-xs font-bold capitalize">{alert.status}</Badge>
                                     </div>
-                                    <Badge variant={alert.color as any} className="text-xs font-bold">{alert.status}</Badge>
-                                </div>
-                            ))}
-                        </div>
-                        <button className="w-full py-3 text-center text-xs font-semibold text-primary mt-4 hover:bg-primary/5 rounded-xl transition-colors border border-transparent hover:border-primary/10">
-                            View All Intelligence Reports
-                        </button>
+                                ))}
+                            </div>
+                        )}
                     </Card>
                 </div>
             </main>

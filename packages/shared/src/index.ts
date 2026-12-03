@@ -97,22 +97,6 @@ export const MOCK_TICKETS: Ticket[] = [
     }
 ];
 
-export const ADMIN_STATS = {
-    totalReturns: 1240,
-    refundsAvoided: 842,
-    exchangesCount: 615,
-    fraudCases: 12,
-    revenueSaved: 42500,
-    monthlyData: [
-        { month: 'Jan', returns: 45, exchanges: 30 },
-        { month: 'Feb', returns: 52, exchanges: 35 },
-        { month: 'Mar', returns: 48, exchanges: 40 },
-        { month: 'Apr', returns: 61, exchanges: 45 },
-        { month: 'May', returns: 55, exchanges: 50 },
-        { month: 'Jun', returns: 67, exchanges: 55 },
-    ]
-};
-
 export interface OrderHistoryItem extends Order {
     status: 'delivered' | 'in-transit' | 'returned' | 'cancelled';
     orderDate: string;
@@ -120,6 +104,8 @@ export interface OrderHistoryItem extends Order {
     total: number;
     returnWindowDays: number;
     eligibility: 'eligible' | 'final-sale' | 'exchange-only';
+    /** Live return requests for this order, so items already requested can't be requested twice. */
+    returns?: { id: string; productId: string; status: string }[];
 }
 
 export interface CustomerProfile {

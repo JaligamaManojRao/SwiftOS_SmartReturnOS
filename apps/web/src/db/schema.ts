@@ -75,6 +75,7 @@ export const tickets = pgTable("tickets", {
     userImageData: text("user_image_data").notNull().default(""),
     imageKey: text("image_key").notNull().default(""),
     imageType: text("image_type").notNull().default(""),
+    resolution: text("resolution").$type<"" | "exchange" | "refund">().notNull().default(""),
     productImageUrl: text("product_image_url").notNull().default(""),
     greenChoice: boolean("green_choice").notNull().default(true),
     assignedSlot: timestamp("assigned_slot", { withTimezone: true }),

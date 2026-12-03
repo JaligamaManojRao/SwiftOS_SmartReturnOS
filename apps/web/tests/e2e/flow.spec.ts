@@ -53,6 +53,18 @@ test.describe.serial("returns, from customer to staff", () => {
         await expect(page.getByAltText(`QR code for return ${reference}`)).toBeVisible();
     });
 
+    test("the customer can follow the return and cannot request the same item twice", async ({ page }) => {
+        await signInAsCustomer(page, "user@example.com");
+        await page.getByRole("button", { name: "My Returns" }).click();
+        await expect(page.getByText(reference)).toBeVisible();
+        await expect(page.getByText("In review", { exact: true })).toBeVisible();
+
+        await page.getByRole("button", { name: "Orders", exact: true }).click();
+        await page.getByRole("button", { name: /ORD-12345/ }).click();
+        await expect(page.getByText(`Return requested · ${reference}`)).toBeVisible();
+        await expect(page.getByRole("button", { name: /Premium Cotton Tee/ })).toHaveAttribute("aria-disabled", "true");
+    });
+
     test("staff review the return and see the customer's photo", async ({ page }) => {
         await signInAsStaff(page, "staff@swiftos.dev");
         await expect(page.getByRole("heading", { name: "Return requests" })).toBeVisible();
@@ -72,18 +84,25 @@ test.describe.serial("returns, from customer to staff", () => {
         await expect(page.getByRole("button", { name: "Dashboard" })).toHaveCount(0);
     });
 
+    test("the customer sees the decision", async ({ page }) => {
+        await signInAsCustomer(page, "user@example.com");
+        await page.getByRole("button", { name: "My Returns" }).click();
+        await expect(page.getByText("Approved", { exact: true })).toBeVisible();
+    });
+
     test("an admin sees the dashboard", async ({ page }) => {
         await signInAsStaff(page, "admin@swiftos.dev");
         await page.getByRole("button", { name: "Dashboard" }).click();
         await expect(page.getByRole("heading", { name: "SwiftOS Dashboard" })).toBeVisible();
-        await expect(page.getByText("Total Return Requests")).toBeVisible();
+        await expect(page.getByText("Total return requests")).toBeVisible();
+        await expect(page.getByText("Revenue kept by exchanges")).toBeVisible();
     });
 });
 
 test.describe("sign-in and sessions", () => {
     test("a wrong code is rejected with a clear message", async ({ page }) => {
         await page.goto("/");
-        await page.getByLabel("Email address").fill("user@example.com");
+        await page.getByLabel("Email address").fill("wrongcode@example.com");
         await page.getByRole("button", { name: "Send my code" }).click();
         await page.getByLabel("6-digit code").fill("000000");
         await page.getByRole("button", { name: "Sign in", exact: true }).click();
